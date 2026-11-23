@@ -1,3 +1,5 @@
+# python manual_mcp_tools.py
+
 import sys
 
 sys.path.insert(0, ".")
@@ -7,57 +9,80 @@ from mcp import StdioServerParameters
 
 from crewai_tools import MCPServerAdapter
 
-from mcp_servers.playwright_mcp import build_playwright_args
+from mcp_servers.playwright_mcp import build_playwright_env
 
 
 def main():
     params = StdioServerParameters(
         command="npx",
-        args=build_playwright_args(),
+        args=["-y", "@playwright/mcp@latest"],
+        env=build_playwright_env(),
     )
 
     with MCPServerAdapter(params) as tools:
-        # print("Available tools:")
-        # for tool in tools:
-        #     short_desc = tool.description.split("Tool Description:")[-1].strip()
-        #     print(f" - {tool.name}: {short_desc}")
+        # Show the full description of browser_fill_form
+        fill_tool = tools["browser_fill_form"]
+        print("\n=== Full description for browser_fill_form ===")
+        print(fill_tool.description)
+        print("=== End description ===\n")
 
-        # print(f"Total Number of tools: {len(tools)}")
-
-        # Show the full description of browser_navigate
+        # Navigate to the login page
         nav_tool = tools["browser_navigate"]
-        print("\n=== Full description for browser_navigate ===")
-        print(nav_tool.description)
-        print("=== End description ===\n")
-
-        # Run browser_navigate manually
         print("Running browser_navigate ...")
-        nav_result = nav_tool.run(url="https://qa-playground-automation-testing.onrender.com/")
+        nav_result = nav_tool.run(
+            url="https://qa-playground-automation-testing.onrender.com/login"
+        )
         print(nav_result)
-        print("Type of nav_result:", type(nav_result))
 
-        # Show the full description of browser_snapshot
-        snap_tool = tools["browser_snapshot"]
-        print("\n=== Full description for browser_snapshot ===")
-        print(snap_tool.description)
-        print("=== End description ===\n")
-
-        # Run browser_snapshot manually
-        print("Running browser_snapshot ...")
-        snap_result = snap_tool.run(target="", filename="", depth=10, boxes=False)
+        # Take a snapshot to see the form fields
+        print("\nRunning browser_snapshot ...")
+        snap_result = tools["browser_snapshot"].run(
+            target="", filename="", depth=10, boxes=False
+        )
         print(snap_result)
-        print("Type of snap_result:", type(snap_result))
 
-        # # Example: navigate and snapshot manually
-        # print("\nNavigating to example.com ...")
-        # nav_result = tools["browser_navigate"].run(url="https://example.com")
-        # print("Navigation result:", nav_result)
+        # Fill the login form fields using refs from the snapshot
+        print("\nRunning browser_fill_form ...")
+        fill_result = fill_tool.run(
+            fields=[
+                {
+                    # "element": "Email field",
+                    "element": "textbox 'Email'",
+                    "target": "e21",
+                    "name": "Email",
+                    "type": "textbox",
+                    "value": "demo@example.com",
+                },
+                {
+                    # "element": "Password field",
+                    "element": "textbox 'Password'",
+                    "target": "e25",
+                    "name": "Password",
+                    "type": "textbox",
+                    "value": "demo_password",
+                },
+            ]
+        )
+        print(fill_result)
+        print("Type of fill_result:", type(fill_result))
 
-        # print("\nTaking snapshot ...")
-        # snapshot_result = tools["browser_snapshot"].run(
-        #     target="", filename="", depth=10, boxes=False
-        # )
-        # print(snapshot_result)
+        # Click the Login button to submit the form
+        print("\nRunning browser_click on Login button ...")
+        click_result = tools["browser_click"].run(
+            element="Login button",
+            target="e26",
+            doubleClick=False,
+            button="left",
+            modifiers=[],
+        )
+        print(click_result)
+
+        # Take a snapshot to see the result after login
+        print("\nRunning browser_snapshot after login ...")
+        after_result = tools["browser_snapshot"].run(
+            target="", filename="", depth=10, boxes=False
+        )
+        print(after_result)
 
 
 if __name__ == "__main__":

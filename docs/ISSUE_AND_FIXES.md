@@ -19,6 +19,35 @@ The Playwright MCP server tries to use the `chrome` browser installed on the mac
 ### Verification
 - Google Chrome is installed at the expected path mentioned in the error.
 
+## Phoenix dataset insertion: ModuleNotFoundError: No module named 'config'
+
+### Issue
+Running `python evals/phoenix_dataset.py` failed with `ModuleNotFoundError: No module named 'config'`.
+
+### Cause
+The script's working directory (evals/) was not on the import path for the `config` package.
+
+### Fix
+- Added `sys.path` setup in `evals/phoenix_dataset.py` to import from the project root.
+
+### Verification
+- `python evals/phoenix_dataset.py` can import `config.eval_config`.
+
+## Phoenix dataset insertion: missing output key
+
+### Issue
+Running `python evals/phoenix_dataset.py` failed with `ValueError: examples must be a single
+dictionary with required 'input' and 'output' keys...`.
+
+### Cause
+Phoenix `create_dataset` requires each example to include an `output` key.
+
+### Fix
+- Added `"output": {}` to each example in `evals/phoenix_dataset.py`.
+
+### Verification
+- `python evals/phoenix_dataset.py` runs successfully and prints dataset id/name/version_id.
+
 ## LM Studio: Request timed out (OpenAI API)
 
 ### Issue

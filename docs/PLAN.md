@@ -30,6 +30,10 @@
 - [x] Add `FileReadTool` to the browser automation agent to read saved snapshot files.
 - [x] Move agent role/goal/backstory to `config/agents_config.py` and update backstory per user's instructions.
 - [x] Verified end-to-end agent run: task completed successfully with tool calls.
+- [x] Add planner agent (`agents/planner_agent.py`) and planner task (`tasks/planner_task.py`) for multi-agent setup.
+- [x] Create `evals/` folder with golden dataset JSON (`qa_playground.json`).
+- [x] Create `evals/phoenix_dataset.py` to insert datasets into Arize Phoenix.
+- [x] Create `config/eval_config.py` for dataset configuration.
 - [x] Add `manual_browser_task.py` (Playwright sync script) for manual task walkthrough and prompting reference.
 
 ## Next
@@ -40,7 +44,7 @@
 - [x] Create `frontend/` folder with `app.py`.
 - [x] Build basic UI: title, task text input, Run button.
 - [x] Connect Run button to `main`/`crew` backend (invoke crew.kickoff with task).
-- [ ] Capture and display logs/output in the UI.
+- [x] Capture and display logs/output in the UI (live via step/task callbacks + expanders).
 - [x] Display final result in the UI.
 - [ ] Handle errors and show user-friendly messages.
 - [ ] Test end-to-end with a sample task.

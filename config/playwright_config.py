@@ -1,3 +1,5 @@
+from .base_config import BASE_DIR
+
 # Playwright MCP settings.
 # These are not secrets, so they live in a regular module instead of .env.
 PLAYWRIGHT_BROWSER = "chrome"  # chrome, chromium, firefox, webkit, msedge
@@ -8,5 +10,9 @@ PLAYWRIGHT_TIMEOUT_SETTLE = None  # ms; set to None to use the default
 PLAYWRIGHT_CODEGEN = (
     "python"  # codegen language: typescript, python, java, csharp, none
 )
+
 # Folder where Playwright MCP saves generated snapshot files.
-PLAYWRIGHT_SNAPSHOT_DIR = ".playwright-mcp"
+PLAYWRIGHT_MCP_OUTPUT_DIR = BASE_DIR / "playwright-mcp"
+
+# Tools to exclude from the Playwright MCP server (blocked take precedence).
+PLAYWRIGHT_BLOCKED_TOOLS = ["browser_run_code_unsafe"]

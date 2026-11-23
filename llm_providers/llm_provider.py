@@ -7,6 +7,7 @@ from config.llm_config import (
     LLM_MODEL,
     LLM_TEMPERATURE,
     LLM_TIMEOUT,
+    LM_STUDIO_MODEL_CONTEXT_WINDOW_SIZE,
 )
 
 # Common LLM construction using the shared variables from config/llm_config.py.
@@ -20,6 +21,9 @@ if LLM_BASE_URL:
     kwargs["base_url"] = LLM_BASE_URL
 if LLM_IS_LITELLM:
     kwargs["is_litellm"] = True
+if LM_STUDIO_MODEL_CONTEXT_WINDOW_SIZE:
+    kwargs["context_window_size"] = LM_STUDIO_MODEL_CONTEXT_WINDOW_SIZE
+
 
 llm = LLM(**kwargs)
 

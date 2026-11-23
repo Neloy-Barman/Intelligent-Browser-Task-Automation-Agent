@@ -1,0 +1,10 @@
+[
+  {
+    "website": "https://qa-playground-automation-testing.onrender.com/",
+    "task": "Visit https://qa-playground-automation-testing.onrender.com/ and provide the names of all available products."
+  },
+  {
+    "website": "https://qa-playground-automation-testing.onrender.com/",
+    "task": "Go to https://qa-playground-automation-testing.onrender.com/ and tell me what this website is about."
+  }
+]

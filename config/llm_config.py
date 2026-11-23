@@ -11,6 +11,8 @@ OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/openai/gpt-4o-mini"
 LM_STUDIO_BASE_URL = os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1")
 LM_STUDIO_MODEL = os.getenv("LM_STUDIO_MODEL", "nvidia/nemotron-3-nano-4b")
 LM_STUDIO_API_KEY = os.getenv("LM_STUDIO_API_KEY", "lm-studio")
+LM_STUDIO_MODEL_CONTEXT_WINDOW_SIZE = 97280
+# LM_STUDIO_MODEL_CONTEXT_WINDOW_SIZE = 666624
 
 # Active provider selector (defined here, not in .env)
 LLM_PROVIDER = "lm_studio"  # "openrouter" or "lm_studio"
@@ -28,5 +30,5 @@ else:
     LLM_IS_LITELLM = False
 
 # Shared LLM settings
-LLM_TEMPERATURE = 0.6
+LLM_TEMPERATURE = 0.0
 LLM_TIMEOUT = 120  # seconds

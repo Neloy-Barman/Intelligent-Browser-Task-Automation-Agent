@@ -9,7 +9,10 @@
 
 ## Application
 - `agents/browser_automation_agent.py` — Initializes a CrewAI `Agent` (variable `browser_automation_agent`) with role/goal/backstory from `config/agents_config.py`, plus `llm`, `mcps`, and `FileReadTool`.
-- `config/agents_config.py` — Holds `BROWSER_AGENT_ROLE`, `BROWSER_AGENT_GOAL`, and `BROWSER_AGENT_BACKSTORY`.
+- `agents/planner_agent.py` — Initializes a CrewAI `Agent` (variable `planner_agent`) with role/goal/backstory from `config/agents_config.py`.
+- `tasks/planner_task.py` — Defines a CrewAI `Task` (variable `planner_task`) for planning and checklist generation.
+- `config/agents/browser_automation_agent.py` — Browser agent role/goal/backstory.
+- `config/agents/planner_agent.py` — Planner agent role/goal/backstory.
 - `tasks/browser_automation_task.py` — Defines a CrewAI `Task` (variable `browser_automation_task`) with `description`, `expected_output`, assigned to `browser_automation_agent`.
 - `config/llm_config.py` — Holds all LLM environment variables and defines `LLM_PROVIDER` selector.
 - `config/playwright_config.py` — Playwright MCP settings (browser, headless, timeouts).
@@ -30,3 +33,8 @@
 - docs/IMAGE_PROMPTS.md � Image generation prompts for diagrams and demo materials.
 - docs/MANUAL_TASK_BREAKDOWN.md � Manual Playwright task steps and prompting takeaways.
 - manual_browser_task.py � Manual Playwright walkthrough script for the products task.
+- evals/phoenix_dataset.py � Inserts a golden dataset JSON into Arize Phoenix.
+- evals/qa_playground.json � Golden dataset (array of website/task entries).
+- evals/phoenix_dataset.py � Inserts a golden dataset JSON into Arize Phoenix.
+- config/eval_config.py � Evaluation/dataset configuration (PHOENIX_BASE_URL, DATASET_A_*).
+- docs/MISTAKES_AND_SOLVES.md � Mistakes encountered and approaches taken to solve them.
