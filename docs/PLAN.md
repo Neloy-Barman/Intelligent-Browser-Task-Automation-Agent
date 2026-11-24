@@ -32,9 +32,25 @@
 - [x] Verified end-to-end agent run: task completed successfully with tool calls.
 - [x] Add planner agent (`agents/planner_agent.py`) and planner task (`tasks/planner_task.py`) for multi-agent setup.
 - [x] Create `evals/` folder with golden dataset JSON (`qa_playground.json`).
-- [x] Create `evals/phoenix_dataset.py` to insert datasets into Arize Phoenix.
+- [x] Create `evals/dataset_inserter.py` to insert datasets into Arize Phoenix.
 - [x] Create `config/eval_config.py` for dataset configuration.
 - [x] Add `manual_browser_task.py` (Playwright sync script) for manual task walkthrough and prompting reference.
+- [x] Add `evals/experiment_runner.py` dynamic experiment runner.
+- [x] Add `evals/run_information_retrieval_experiment.py` for information retrieval experiments.
+- [x] Add `manual_result_tool_calls.py` for tool-call sequence extraction.
+- [x] Add `custom_tools/prompt_user_input.py` conditional human input tool.
+- [x] Add `utils/agent_tools.py` helper to list agent tools.
+- [x] Add `config/agents/` subfolder with per-agent configs.
+- [x] Add `docs/MISTAKES_AND_SOLVES.md` for mistakes and approaches.
+- [x] Add `manual_mcp_tools.py` for manual MCP tool inspection/execution.
+- [x] Add `manual_crew_mcp.py` reference for manual crew using MCP adapter.
+- [x] Add `browser_automation_crew.py` class-based crew wrapper using MCPServerAdapter.
+- [x] Add `custom_tools/prompt_user_input.py` (conditional human input tool).
+- [x] Add `utils/agent_tools.py` helper to list agent tools and descriptions.
+- [x] Add `config/agents/` subfolder with per-agent config files.
+- [x] Add `config/base_config.py` and `config/tasks_config.py`.
+- [x] Add `docs/MISTAKES_AND_SOLVES.md` for mistakes and approaches.
+- [x] Add `assets/architecture_diagram.jpeg` and `docs/IMAGE_PROMPTS.md`.
 
 ## Next
 - [ ] Implement application features per project breakdown.

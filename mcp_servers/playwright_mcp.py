@@ -18,6 +18,7 @@ from config.playwright_config import (
     PLAYWRIGHT_TIMEOUT_SETTLE,
     PLAYWRIGHT_MCP_OUTPUT_DIR,
 )
+from mcp import StdioServerParameters
 
 
 def build_playwright_env() -> dict[str, str]:
@@ -39,7 +40,14 @@ def build_playwright_env() -> dict[str, str]:
     return env
 
 
-playwright_mcp_server = MCPServerStdio(
+# playwright_mcp_server = MCPServerStdio(
+#     command="npx",
+#     args=["-y", "@playwright/mcp@latest"],  # short, stable prefix
+#     env=build_playwright_env(),
+# )
+
+
+playwright_mcp_server = StdioServerParameters(
     command="npx",
     args=["-y", "@playwright/mcp@latest"],  # short, stable prefix
     env=build_playwright_env(),
