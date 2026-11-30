@@ -1,0 +1,264 @@
+[
+  {
+    "experiment_name": "Information Retrieval (split1)",
+    "total_samples": 10,
+    "failed_samples": 0,
+    "splits": ["split1"],
+    "time_taken": "43 minutes 51 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoxNA==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "incorrect": 2,
+          "correct": 8,
+          "errors": []
+        }
+      },
+      {
+        "conciseness": {
+          "verbose": 9,
+          "concise": 1,
+          "errors": []
+        }
+      }
+    ]
+  },
+  {
+    "experiment_name": "Information Retrieval (split2, split3)",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split2", "split3"],
+    "time_taken": "64 minutes 58 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoxNQ==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 17,
+          "incorrect": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjMw",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjI5",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjE3",
+              "error": "missing agent output: agent_output"
+            }
+          ]
+        }
+      },
+      {
+        "conciseness": {
+          "verbose": 17,
+          "concise": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjMw",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjI5",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjE3",
+              "error": "missing agent output: output"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "experiment_name": "Information Retrieval (split4, split5, split6)",
+    "total_samples": 30,
+    "failed_samples": 0,
+    "splits": ["split4", "split5", "split6"],
+    "time_taken": "110 minutes 56 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoxNg==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 26,
+          "incorrect": 3,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjYy",
+              "error": "missing agent output: agent_output"
+            }
+          ]
+        }
+      },
+      {
+        "conciseness": {
+          "verbose": 29,
+          "concise": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjYy",
+              "error": "missing agent output: output"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "experiment_name": "Information Retrieval (split7, split8)",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split7", "split8"],
+    "time_taken": "41 minutes 37 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoxOA==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 12,
+          "incorrect": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg0",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgz",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgy",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgx",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgw",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc5",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc4",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc3",
+              "error": "missing agent output: agent_output"
+            }
+          ]
+        }
+      },
+      {
+        "conciseness": {
+          "verbose": 12,
+          "concise": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg0",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgz",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgy",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgx",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgw",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc5",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc4",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc3",
+              "error": "missing agent output: output"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "experiment_name": "Information Retrieval (split9, split10)",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split9", "split10"],
+    "time_taken": "116 minutes 3 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyMA==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 18,
+          "incorrect": 2,
+          "errors": []
+        }
+      },
+      {
+        "conciseness": {
+          "verbose": 14,
+          "concise": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjkw",
+              "error": "Error code: 400 - {'error': 'Engine protocol predict stream returned an error: {\"code\":500,\"message\":\"got exception: bad allocation\",\"type\":\"server_error\"}'}"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg5",
+              "error": "Error code: 400 - {'error': 'Engine protocol predict request failed: fetch failed'}"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg4",
+              "error": "Error code: 400 - {'error': 'Engine protocol predict request failed: fetch failed'}"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg3",
+              "error": "Error code: 400 - {'error': 'Engine protocol predict request failed: fetch failed'}"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg2",
+              "error": "Error code: 400 - {'error': 'Engine protocol predict request failed: fetch failed'}"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg1",
+              "error": "Error code: 400 - {'error': 'Engine protocol predict request failed: fetch failed'}"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

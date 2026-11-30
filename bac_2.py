@@ -1,7 +1,7 @@
 from crewai import Agent, Task, Crew, Process
 
 from crewai_tools import MCPServerAdapter
-from mcp_servers.playwright_mcp import playwright_mcp_server
+from mcp_servers.playwright_mcp import playwright_mcp_server_params
 
 from crewai_tools import FileReadTool
 from custom_tools.prompt_user_input import prompt_user_input
@@ -22,7 +22,7 @@ class BrowserAutomationCrew:
     def __init__(self):
 
         self.server_params = [
-            playwright_mcp_server,
+            playwright_mcp_server_params,
         ]
 
         self.mcp_server_adapter = MCPServerAdapter(

@@ -20,41 +20,6 @@ from config.playwright_config import (
 )
 from mcp import StdioServerParameters
 
-
-def build_playwright_env() -> dict[str, str]:
-    env: dict[str, str] = {}
-    if PLAYWRIGHT_HEADLESS:
-        env["PLAYWRIGHT_MCP_HEADLESS"] = "true"
-    if PLAYWRIGHT_MCP_OUTPUT_DIR:
-        env["PLAYWRIGHT_MCP_OUTPUT_DIR"] = str(PLAYWRIGHT_MCP_OUTPUT_DIR)
-    if PLAYWRIGHT_BROWSER:
-        env["PLAYWRIGHT_MCP_BROWSER"] = str(PLAYWRIGHT_BROWSER)
-    if PLAYWRIGHT_TIMEOUT_NAVIGATION is not None:
-        env["PLAYWRIGHT_MCP_TIMEOUT_NAVIGATION"] = str(PLAYWRIGHT_TIMEOUT_NAVIGATION)
-    if PLAYWRIGHT_TIMEOUT_ACTION is not None:
-        env["PLAYWRIGHT_MCP_TIMEOUT_ACTION"] = str(PLAYWRIGHT_TIMEOUT_ACTION)
-    if PLAYWRIGHT_TIMEOUT_SETTLE is not None:
-        env["PLAYWRIGHT_MCP_TIMEOUT_SETTLE"] = str(PLAYWRIGHT_TIMEOUT_SETTLE)
-    if PLAYWRIGHT_CODEGEN:
-        env["PLAYWRIGHT_MCP_CODEGEN"] = str(PLAYWRIGHT_CODEGEN)
-    return env
-
-
-# playwright_mcp_server = MCPServerStdio(
-#     command="npx",
-#     args=["-y", "@playwright/mcp@latest"],  # short, stable prefix
-#     env=build_playwright_env(),
-# )
-
-
-playwright_mcp_server = StdioServerParameters(
-    command="npx",
-    args=["-y", "@playwright/mcp@latest"],  # short, stable prefix
-    env=build_playwright_env(),
-)
-
-
-# # Previous args-based approach (commented out):
 # def build_playwright_args() -> list[str]:
 #     args = ["-y", "@playwright/mcp@latest"]
 #     if PLAYWRIGHT_BROWSER:
@@ -76,3 +41,42 @@ playwright_mcp_server = StdioServerParameters(
 #     command="npx",
 #     args=build_playwright_args(),
 # )
+
+
+def build_playwright_env() -> dict[str, str]:
+    env: dict[str, str] = {}
+    if PLAYWRIGHT_HEADLESS:
+        env["PLAYWRIGHT_MCP_HEADLESS"] = "true"
+    if PLAYWRIGHT_MCP_OUTPUT_DIR:
+        env["PLAYWRIGHT_MCP_OUTPUT_DIR"] = str(PLAYWRIGHT_MCP_OUTPUT_DIR)
+    if PLAYWRIGHT_BROWSER:
+        env["PLAYWRIGHT_MCP_BROWSER"] = str(PLAYWRIGHT_BROWSER)
+    if PLAYWRIGHT_TIMEOUT_NAVIGATION is not None:
+        env["PLAYWRIGHT_MCP_TIMEOUT_NAVIGATION"] = str(PLAYWRIGHT_TIMEOUT_NAVIGATION)
+    if PLAYWRIGHT_TIMEOUT_ACTION is not None:
+        env["PLAYWRIGHT_MCP_TIMEOUT_ACTION"] = str(PLAYWRIGHT_TIMEOUT_ACTION)
+    if PLAYWRIGHT_TIMEOUT_SETTLE is not None:
+        env["PLAYWRIGHT_MCP_TIMEOUT_SETTLE"] = str(PLAYWRIGHT_TIMEOUT_SETTLE)
+    if PLAYWRIGHT_CODEGEN:
+        env["PLAYWRIGHT_MCP_CODEGEN"] = str(PLAYWRIGHT_CODEGEN)
+    return env
+
+
+playwright_mcp_server_params = StdioServerParameters(
+    command="npx",
+    args=["-y", "@playwright/mcp@latest"],
+    env=build_playwright_env(),
+)
+
+playwright_mcp_server = MCPServerStdio(
+    command=playwright_mcp_server_params.command,
+    args=playwright_mcp_server_params.args,
+    env=playwright_mcp_server_params.env,
+)
+
+
+# # playwright_mcp_server = MCPServerStdio(
+# #     command="npx",
+# #     args=["-y", "@playwright/mcp@latest"],  # short, stable prefix
+# #     env=build_playwright_env(),
+# # )

@@ -1,11 +1,11 @@
-# Run command: python evals/phoenix_dataset.py
+# Run command: python evals/datasets/dataset_inserter.py
 
 import json
 import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from phoenix.client import Client
 
@@ -19,19 +19,50 @@ from config.eval_config import (
     DATASET_B_INPUT_KEY,
     DATASET_B_NAME,
     DATASET_B_OUTPUT_KEY,
+    DATASET_B_SPLIT_KEY,
     PHOENIX_BASE_URL,
 )
 
 
-def insert_dataset_from_csv(csv_path: str, dataset_name: str, input_key: str, output_key: str, dataset_description=None):
+def insert_dataset_from_csv(
+    csv_path: str,
+    dataset_name: str,
+    input_key: str,
+    output_key: str,
+    split_key: str | None = None,
+    dataset_description=None,
+    metadata_keys=None,
+):
     """Read a golden dataset CSV and insert it into Arize Phoenix."""
+    import pandas as pd
+
+    # Auto-detect remaining columns as metadata keys if not provided
+    if metadata_keys is None:
+        df = pd.read_csv(
+            csv_path,
+        )
+        metadata_keys = [
+            col
+            for col in df.columns
+            if col
+            not in {
+                input_key,
+                output_key,
+                split_key,
+            }
+        ]
+
     client = Client(base_url=PHOENIX_BASE_URL)
+
     kwargs = {
         "name": dataset_name,
         "csv_file_path": csv_path,
         "input_keys": [input_key],
         "output_keys": [output_key],
+        "metadata_keys": metadata_keys,
     }
+    if split_key is not None:
+        kwargs["split_key"] = split_key
     if dataset_description is not None:
         kwargs["dataset_description"] = dataset_description
 
@@ -39,7 +70,9 @@ def insert_dataset_from_csv(csv_path: str, dataset_name: str, input_key: str, ou
     return dataset
 
 
-def insert_dataset(json_path: str, dataset_name: str, input_key: str, dataset_description=None):
+def insert_dataset(
+    json_path: str, dataset_name: str, input_key: str, dataset_description=None
+):
     """Read a golden dataset JSON and insert it into Arize Phoenix."""
     path = Path(json_path)
     with path.open() as f:
@@ -71,4 +104,4 @@ def insert_dataset(json_path: str, dataset_name: str, input_key: str, dataset_de
     return dataset
 
 
-# (Runner moved to evals/run_phoenix_dataset.py)
+# (Runner moved to evals/datasets/runner.py)

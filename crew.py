@@ -13,6 +13,7 @@ crew = Crew(
     ],
     process=Process.sequential,
     verbose=True,
+    tracing=False,
     after_kickoff_callbacks=[
         cleanup_playwright_snapshots,
     ],

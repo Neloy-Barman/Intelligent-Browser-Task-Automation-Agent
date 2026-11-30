@@ -2,7 +2,7 @@ import shutil
 from crewai_tools import FileReadTool, MCPServerAdapter
 from crewai import Agent, Task, Crew, Process
 from custom_tools.prompt_user_input import prompt_user_input
-from mcp_servers.playwright_mcp import playwright_mcp_server
+from mcp_servers.playwright_mcp import playwright_mcp_server_params
 
 from config.base_config import BASE_DIR
 from config.agents.browser_automation_agent import (
@@ -21,12 +21,13 @@ class BrowserAutomationCrew:
     def __init__(self):
 
         self.server_params = [
-            playwright_mcp_server,
+            playwright_mcp_server_params,
         ]
 
         self.mcp_server_adapter = MCPServerAdapter(
             self.server_params,
         )
+        self._closed = False
 
         self.external_tools = [
             FileReadTool(
@@ -70,6 +71,14 @@ The result requested by the user, stated clearly and in a well-formatted way.
             ],
         )
 
+    def close(self):
+        """Stop the MCP server adapter."""
+        if not self._closed:
+            try:
+                self.mcp_server_adapter.stop()
+            finally:
+                self._closed = True
+
     def run(self, user_task: str):
         result = None
         try:
@@ -78,15 +87,10 @@ The result requested by the user, stated clearly and in a well-formatted way.
                     "user_task": user_task,
                 },
             )
-            # print(f"")
-            # Save the full result (including metadata) to result.json
-            with open("result.json", "w", encoding="utf-8") as f:
-                f.write(result.model_dump_json())
-            print("\nFull crew result saved to result.json")
         except Exception as e:
-            print(f"An error occured: {e}")
+            print(f"An error occurred: {e}")
         finally:
-            self.mcp_server_adapter.stop()
+            # self.mcp_server_adapter.stop()
             shutil.rmtree(
                 str(
                     PLAYWRIGHT_MCP_OUTPUT_DIR,

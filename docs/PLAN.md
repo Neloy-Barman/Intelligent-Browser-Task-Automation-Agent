@@ -1,6 +1,7 @@
 # Plan
 
 ## Completed
+
 - [x] Create virtual environment `venv` (Python 3.11.9).
 - [x] Create `requirements.txt` with crewai[tools], crewai[litellm], crewai-tools[mcp].
 - [x] Install all dependencies into `venv` (verified import of crewai, crewai_tools, litellm).
@@ -32,11 +33,44 @@
 - [x] Verified end-to-end agent run: task completed successfully with tool calls.
 - [x] Add planner agent (`agents/planner_agent.py`) and planner task (`tasks/planner_task.py`) for multi-agent setup.
 - [x] Create `evals/` folder with golden dataset JSON (`qa_playground.json`).
-- [x] Create `evals/dataset_inserter.py` to insert datasets into Arize Phoenix.
+- [x] Create `evals/datasets/dataset_inserter.py` to insert datasets into Arize Phoenix.
+- [x] Move dataset-related modules into `evals/datasets/` (`dataset_inserter.py` and `runner.py`) and update imports.
+- [x] Move experiment-related modules into `evals/experiments/` (`loader.py`, `runner.py`) and update imports.
+- [x] Move runner scripts into `evals/experiments/runners/`, rename `run_experiment.py` to `demo.py` and `run_information_retrieval_experiment.py` to `information_retrieval_exp.py`.
+- [x] Extract reusable experiment utilities (`prepare_splits`, `build_experiment_name`, `format_time_taken`, `build_runs_file_path`, `load_runs`, `save_runs`) into `evals/experiments/utils.py` and reuse them in `information_retrieval_exp.py`.
 - [x] Create `config/eval_config.py` for dataset configuration.
 - [x] Add `manual_browser_task.py` (Playwright sync script) for manual task walkthrough and prompting reference.
-- [x] Add `evals/experiment_runner.py` dynamic experiment runner.
-- [x] Add `evals/run_information_retrieval_experiment.py` for information retrieval experiments.
+- [x] Add `evals/experiments/runner.py` dynamic experiment runner.
+- [x] Add `evals/experiments/runners/information_retrieval_exp.py` for information retrieval experiments.
+- [x] Add `evals/experiments/runners/demo.py` example runner for the QA Playground dataset.
+- [x] Derive experiment name from dataset name and selected splits (`<dataset> (<splits>)`), defaulting to `<dataset> (Complete Data)` when no splits are passed.
+- [x] Accept split numbers as a list in `main()` and convert them to split names (`[1, 2, 3]` -> `split1`, `split2`, `split3`) via `prepare_splits()` in `evals/experiments/utils.py`.
+- [x] Add `llm_providers/decision_llm_provider.py` providing a shared Phoenix `LLM` instance for evaluators.
+- [x] Add `evals/evaluators/__init__.py` with `correctness_evaluator` (`ClassificationEvaluator`, `choices={"incorrect": 0, "correct": 1}`), `conciseness_evaluator`, and the `EVALUATORS` registry, importing the decision LLM from `llm_providers` and `CORRECTNESS_PROMPT` from `evals/evaluators/templates/correctness.py`.
+- [x] Add `evals/evaluators/templates/correctness.py` exposing `CORRECTNESS_PROMPT`.
+- [x] Add `evals/experiments/loader.py` with `load_experiment_entries()`, `fetch_dataset_examples()`, `fetch_experiment_runs()`, `prepare_evaluation_rows()` and `update_runs_file()`.
+- [x] Add `evals/evaluators/evaluator.py` with `get_evaluator_config()`, `judge_row()`, `evaluate_experiment()` and `evaluate_experiments()`: the first N experiments from a runs JSON are judged using any evaluator from the registry, existing Phoenix evaluations are reused, new scores are logged with `log_evaluation`, and the runs JSON is updated after every experiment.
+- [x] Move evaluation runner into `evals/evaluators/runners/information_retrieval_eval.py` and extract reusable helpers into `evals/evaluators/utils.py`.
+- [x] Add `evals/README.md` documenting the evaluation flow, how to run the evaluator, parameters, resume behavior, JSON output, and adding new evaluators.
+- [x] Add Phoenix built-in `ConcisenessEvaluator` to `EVALUATORS` with `input` (user query) and `output` (agent output).
+- [x] Ensure the JSON output includes a count for every evaluator label, even when the count is `0`.
+- [x] Add `evals/visualizations/` with `loader.py` (sums `total_samples` and aggregates evaluator labels/errors across one or more JSON chunks), `chart.py` (dark dashboard bar chart), `visualizer.py` (`visualize_runs(runs_file)`) and a per-experiment runner in `evals/visualizations/runners/`.
+- [x] Add `matplotlib` and `numpy` to `requirements.txt` and install them in the venv.
+- [x] Write generated charts to `evals/results/visualizations/<experiment>_bar_chart.png`.
+- [ ] Run LLM-as-Judge evaluation over the completed Information Retrieval experiments.
+- [x] Fix `Agent.mcps` validation by using crewai `MCPServerStdio` for native MCP and `StdioServerParameters` for `MCPServerAdapter`.
+- [x] Add `event_listener.py` with `CustomEventListener` logging agent/task/tool started/completed events and storing completed outputs in `self.results` keyed by `agent_id`, `task_id`, and `tool_name`.
+- [x] Stream `CustomEventListener` events live in the Streamlit UI via a background thread and queue, showing the final result separately.
+- [x] Run `BrowserAutomationCrew` from `browser_automation_crew.py` in the Streamlit frontend instead of the module-level crew.
+- [x] Show only the agent result string in the frontend instead of the full `CrewOutput` object.
+- [x] Close the MCP server adapter after each frontend run via `BrowserAutomationCrew.close()`, recreating the crew on the next run.
+- [x] Move the task input to the bottom of the frontend with the Run button in the same row to its right.
+- [x] Pin the input row to the bottom of the screen using `st.bottom`, like a chat interface.
+- [x] Hide the "Task" label above the input.
+- [x] Create `docs/FRONTEND_PLAN.md` to track frontend-only work.
+- [x] Convert the frontend into a chat-style interface with user messages in right-half bubbles, full-width agent responses, and conversation history in `st.session_state.messages`.
+
+- [x] Restructure the frontend run flow to be non-blocking: the run state lives in `st.session_state.active_runs` keyed by chat id and an `st.fragment(run_every=0.5)` polls the worker thread and drains listener events, so the UI updates live.
 - [x] Add `manual_result_tool_calls.py` for tool-call sequence extraction.
 - [x] Add `custom_tools/prompt_user_input.py` conditional human input tool.
 - [x] Add `utils/agent_tools.py` helper to list agent tools.
@@ -51,16 +85,41 @@
 - [x] Add `config/base_config.py` and `config/tasks_config.py`.
 - [x] Add `docs/MISTAKES_AND_SOLVES.md` for mistakes and approaches.
 - [x] Add `assets/architecture_diagram.jpeg` and `docs/IMAGE_PROMPTS.md`.
+- [x] Modularize `frontend/app.py` into focused modules under `frontend/`.
+- [x] Add JSON persistence for chat history under `frontend/chat_history/`.
+- [x] Add left sidebar with chat list and New chat button; show "No conversations yet" when empty.
+- [x] Render CrewAI tool events as cards with loading/tick/cross states and plain-text results; render agent/task events as simple status lines.
+- [x] Add per-card and global hide/show toggles for event cards via native `<details>`/`<summary>`.
+- [x] Render the agent's final response as markdown.
+- [x] Add bottom-right auto-dismissing toast notifications for errors.
+- [x] Update `event_listener.py` to emit structured event dicts (id, type, name, status, output, error).
+- [x] Derive chat title from the first user message.
+- [x] Create chat JSON files only after the user sends a message and clicks Run.
+- [x] Show completed execution steps at the top of the agent response, not as a separate message.
+- [x] Persist execution steps inside each user message so they remain visible when more messages are sent in the same chat.
 
 ## Next
+
 - [ ] Implement application features per project breakdown.
+- [ ] Add scrolling support for long conversations.
+- [ ] Add CSS styling and theming polish.
+- [ ] Add example task presets.
+- [ ] Responsive layout polish.
+- [ ] Test end-to-end with a sample task in the browser.
 
 ## Frontend (Streamlit) - Plan
+
 - [x] Add `streamlit` to `requirements.txt` and install.
 - [x] Create `frontend/` folder with `app.py`.
 - [x] Build basic UI: title, task text input, Run button.
 - [x] Connect Run button to `main`/`crew` backend (invoke crew.kickoff with task).
 - [x] Capture and display logs/output in the UI (live via step/task callbacks + expanders).
 - [x] Display final result in the UI.
-- [ ] Handle errors and show user-friendly messages.
+- [x] Handle errors and show user-friendly toast messages.
+- [x] Modularize frontend code.
+- [x] Persist chat history to JSON.
+- [x] Sidebar chat navigation.
+- [x] Rich event card UI.
+- [x] Markdown result rendering.
+- [x] Persist execution steps inside each user message so they remain visible when more messages are sent in the same chat.
 - [ ] Test end-to-end with a sample task.

@@ -23,7 +23,8 @@ RE-EVALUATE <--------------------- FAIL
 ## RULES
 ### SNAPSHOT ANALYSIS
 1. Snapshot file contains structured reference to HTML elements, that expands to website.
-2. ALWAYS analyze the snapshot(s) in depth and take decision based on that.
+2. ALWAYS analyze the snapshot(s) in depth and take decision based on analysis.
+3. ALWAYS use `read_a_files_content` to read the snapshot from the specified path.
 3. If the snapshot contains indications of server starting/loading or similar states, then you should navigate again to fetch the actual snapshot of the page.
 
 ### CREDENTIALS 

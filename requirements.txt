@@ -5,3 +5,6 @@ openinference-instrumentation-crewai
 openinference-instrumentation-litellm
 arize-phoenix
 streamlit
+openai
+matplotlib
+numpy

@@ -1,0 +1,314 @@
+/* Custom styles for the Browser Automation Agent Streamlit frontend. */
+
+/* ---------- Layout ---------- */
+.main .block-container {
+    padding-top: 1rem;
+    padding-bottom: 6rem;
+}
+
+.welcome-message {
+    text-align: center;
+    color: #9ca3af;
+    margin-top: 3rem;
+    font-size: 1.1rem;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar-header {
+    padding-bottom: 0.5rem;
+}
+
+.sidebar-section-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    margin-bottom: 0.5rem;
+}
+
+/* ---------- Sidebar chat list ---------- */
+.chat-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.4rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    color: #e0e0e0;
+}
+
+.chat-list-item:hover {
+    background-color: #2d2d2d;
+}
+
+.chat-list-item.active {
+    background-color: #3b3b3b;
+    font-weight: 600;
+}
+
+.chat-list-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.new-chat-btn {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Event cards ---------- */
+.events-section {
+    margin: 0.75rem 0;
+    border: 1px solid #3a3a3a;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: #1e1e1e;
+}
+
+.events-section > summary {
+    list-style: none;
+}
+
+.events-section > summary::-webkit-details-marker {
+    display: none;
+}
+
+.events-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background-color: #262626;
+    cursor: pointer;
+    user-select: none;
+}
+
+.events-header-toggle {
+    transition: transform 0.2s ease;
+}
+
+.events-section[open] .events-header-toggle {
+    transform: rotate(180deg);
+}
+
+.events-header-title {
+    font-weight: 600;
+    color: #f0f0f0;
+}
+
+.events-body {
+    padding: 0.75rem 1rem;
+}
+
+.event-card {
+    border: 1px solid #333;
+    border-radius: 0.6rem;
+    margin-bottom: 0.6rem;
+    background-color: #252525;
+    overflow: hidden;
+}
+
+.event-card:last-child {
+    margin-bottom: 0;
+}
+
+.event-card > summary {
+    list-style: none;
+}
+
+.event-card > summary::-webkit-details-marker {
+    display: none;
+}
+
+.event-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.event-card-header:hover {
+    background-color: #2e2e2e;
+}
+
+.event-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+    color: #f0f0f0;
+}
+
+.event-card-status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.event-card-body {
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid #333;
+    background-color: #202020;
+}
+
+.event-card-output {
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #d4d4d4;
+}
+
+.event-card-error {
+    color: #ff8a8a;
+}
+
+.event-status-line {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.4rem;
+    border-radius: 0.5rem;
+    background-color: #252525;
+    color: #f0f0f0;
+    font-size: 0.9rem;
+}
+
+.event-status-line:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Status icons ---------- */
+.status-icon {
+    width: 1rem;
+    height: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-running {
+    color: #60a5fa;
+}
+
+.status-completed {
+    color: #4ade80;
+}
+
+.status-failed {
+    color: #f87171;
+}
+
+.status-stopped {
+    color: #fbbf24;
+}
+
+/* Spinning loader */
+.spinner {
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2px solid rgba(96, 165, 250, 0.3);
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Toast notifications ---------- */
+#toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.toast {
+    min-width: 280px;
+    max-width: 400px;
+    padding: 0.85rem 1rem;
+    border-radius: 0.6rem;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font-size: 0.9rem;
+    opacity: 0;
+    transform: translateX(120%);
+    animation: slide-in 0.3s ease forwards, fade-out 0.4s ease 4.6s forwards;
+}
+
+.toast.error {
+    background-color: #dc2626;
+}
+
+.toast.success {
+    background-color: #16a34a;
+}
+
+.toast.info {
+    background-color: #2563eb;
+}
+
+@keyframes slide-in {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+        transform: translateX(120%);
+    }
+}
+
+/* ---------- Chat bubbles ---------- */
+.user-bubble-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+}
+
+.user-bubble {
+    background-color: #2563eb;
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    max-width: 80%;
+}
+
+.assistant-bubble {
+    background-color: #262626;
+    color: #f0f0f0;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.assistant-bubble pre {
+    background-color: #1a1a1a;
+    padding: 0.75rem;
+    border-radius: 0.4rem;
+    overflow-x: auto;
+}
+
+.assistant-bubble code {
+    background-color: #1a1a1a;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+}
