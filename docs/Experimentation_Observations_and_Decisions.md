@@ -57,7 +57,10 @@ on the browser automation agent.
     `conciseness_evaluator` and an `EVALUATORS` registry that maps evaluator
     name to the evaluator instance plus its input-field schema (which
     dataset/run columns feed each prompt placeholder). It imports
-    `CORRECTNESS_PROMPT` from `evals/evaluators/templates/correctness.py`.
+    `CORRECTNESS_PROMPT` and the stored temperature from
+    `config/evals/evaluators/correctness.py`, which fetches the
+    `correctness-evaluator` Phoenix prompt (tag `dev`) and raises when the
+    prompt cannot be loaded.
   - `evals/evaluators/utils.py` holds shared evaluator helpers
     (`is_missing_output()`).
   - `evals/experiments/loader.py` handles Phoenix data loading and the runs JSON

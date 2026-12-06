@@ -19,12 +19,15 @@ from config.base_config import BASE_DIR
 from evals.evaluators.evaluator import evaluate_experiment
 
 if __name__ == "__main__":
-    RUNS_FILE = str(BASE_DIR / "evals" / "results" / "Information_Retrieval_runs.json")
+    RUNS_FILE = str(
+        BASE_DIR / "evals" / "results" / "Information_Retrieval_runs.json",
+    )
 
     # Correctness evaluation
     summaries = evaluate_experiment(
         runs_file=RUNS_FILE,
-        count=5,
+        # count=5,
+        count=1,
         evaluator_name="correctness",
     )
 

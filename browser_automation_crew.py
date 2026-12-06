@@ -1,6 +1,7 @@
 import shutil
 from crewai_tools import FileReadTool, MCPServerAdapter
 from crewai import Agent, Task, Crew, Process
+from custom_tools.make_response_concise import make_response_concise
 from custom_tools.prompt_user_input import prompt_user_input
 from mcp_servers.playwright_mcp import playwright_mcp_server_params
 
@@ -34,6 +35,7 @@ class BrowserAutomationCrew:
                 base_dir=BASE_DIR,
             ),
             prompt_user_input,
+            make_response_concise,
         ]
 
         self.tools = self.mcp_server_adapter.tools + self.external_tools

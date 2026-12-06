@@ -80,8 +80,8 @@ class ExperimentRunner:
                         f"{self.client.base_url}/v1/datasets/{dataset.id}",
                         timeout=10,
                     )
-                except Exception:
-                    pass
+                except Exception as error:
+                    print(f"Warning: failed to delete temporary dataset: {error}")
 
         return experiment
 

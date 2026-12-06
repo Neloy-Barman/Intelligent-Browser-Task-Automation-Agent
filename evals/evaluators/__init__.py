@@ -1,8 +1,16 @@
 from phoenix.evals import ClassificationEvaluator
 from phoenix.evals.metrics import ConcisenessEvaluator
 
-from evals.evaluators.templates.correctness import CORRECTNESS_PROMPT
+from config.evals.evaluators.correctness import (
+    CORRECTNESS_PROMPT,
+    MAX_COMPLETION_TOKENS,
+    TEMPERATURE,
+)
 from llm_providers.decision_llm_provider import decision_llm
+
+invocation_parameters = {"temperature": TEMPERATURE}
+if MAX_COMPLETION_TOKENS is not None:
+    invocation_parameters["max_completion_tokens"] = MAX_COMPLETION_TOKENS
 
 correctness_evaluator = ClassificationEvaluator(
     name="correctness",
@@ -13,6 +21,7 @@ correctness_evaluator = ClassificationEvaluator(
         "correct": 1,
     },
     include_explanation=True,
+    **invocation_parameters,
 )
 
 conciseness_evaluator = ConcisenessEvaluator(

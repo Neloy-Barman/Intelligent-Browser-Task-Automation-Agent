@@ -100,8 +100,8 @@ def finalize_run(run, chat):
     run["finalized"] = True
     try:
         run["crew"].close()
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"Warning: failed to close crew: {exc}")
     state.set_active_run(None)
 
 

@@ -15,9 +15,9 @@ def get_agent_tool_descriptions(agent: Any) -> str:
             mcp_tools = agent.get_mcp_tools(mcps)
             if mcp_tools:
                 tools.extend(mcp_tools)
-        except Exception:
+        except Exception as error:
             # If MCP resolution fails, skip MCP tools rather than crashing
-            pass
+            print(f"Warning: MCP tool resolution failed: {error}")
 
     # Built-in / custom tools attached directly to the agent
     agent_tools = getattr(agent, "tools", None)

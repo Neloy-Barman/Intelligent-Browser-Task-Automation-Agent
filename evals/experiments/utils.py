@@ -40,8 +40,8 @@ def load_runs(runs_file):
                 data = json.load(f)
             if isinstance(data, list):
                 return data
-        except Exception:
-            pass
+        except Exception as error:
+            print(f"Warning: failed to load runs from {runs_file}: {error}")
     return []
 
 

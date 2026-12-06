@@ -3,7 +3,9 @@
     "experiment_name": "Information Retrieval (split1)",
     "total_samples": 10,
     "failed_samples": 0,
-    "splits": ["split1"],
+    "splits": [
+      "split1"
+    ],
     "time_taken": "43 minutes 51 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxNA==",
     "dataset_id": "RGF0YXNldDoy",
@@ -30,7 +32,10 @@
     "experiment_name": "Information Retrieval (split2, split3)",
     "total_samples": 20,
     "failed_samples": 0,
-    "splits": ["split2", "split3"],
+    "splits": [
+      "split2",
+      "split3"
+    ],
     "time_taken": "64 minutes 58 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxNQ==",
     "dataset_id": "RGF0YXNldDoy",
@@ -83,7 +88,11 @@
     "experiment_name": "Information Retrieval (split4, split5, split6)",
     "total_samples": 30,
     "failed_samples": 0,
-    "splits": ["split4", "split5", "split6"],
+    "splits": [
+      "split4",
+      "split5",
+      "split6"
+    ],
     "time_taken": "110 minutes 56 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxNg==",
     "dataset_id": "RGF0YXNldDoy",
@@ -120,7 +129,10 @@
     "experiment_name": "Information Retrieval (split7, split8)",
     "total_samples": 20,
     "failed_samples": 0,
-    "splits": ["split7", "split8"],
+    "splits": [
+      "split7",
+      "split8"
+    ],
     "time_taken": "41 minutes 37 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxOA==",
     "dataset_id": "RGF0YXNldDoy",
@@ -213,7 +225,10 @@
     "experiment_name": "Information Retrieval (split9, split10)",
     "total_samples": 20,
     "failed_samples": 0,
-    "splits": ["split9", "split10"],
+    "splits": [
+      "split9",
+      "split10"
+    ],
     "time_taken": "116 minutes 3 seconds",
     "experiment_id": "RXhwZXJpbWVudDoyMA==",
     "dataset_id": "RGF0YXNldDoy",

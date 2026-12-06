@@ -6,10 +6,10 @@
 - `docker-compose.yml` — Runs Arize Phoenix (UI on 6006, OTLP gRPC on 4317) for tracing/evaluations.
 
 ## Notes
-- Application source code lives under `agents/`, `tasks/`, `config/`, `llm_providers/`, `mcp_servers/`, `callbacks/`, `tracing/`, `custom_tools/`, `utils/`, `frontend/`.
+- Application source code lives under `agents/`, `tasks/`, `config/`, `llm_providers/`, `mcp_servers/`, `callbacks/`, `tracing/`, `custom_tools/`, `prompts/`, `utils/`, `frontend/`.
 
 ## Application
-- `agents/browser_automation_agent.py` — Initializes a CrewAI `Agent` (variable `browser_automation_agent`) with role/goal/backstory from `config/agents/browser_automation_agent.py`, plus `llm`, `mcps`, and `FileReadTool`.
+- `agents/browser_automation_agent.py` - Initializes a CrewAI `Agent` (variable `browser_automation_agent`) with `BROWSER_AGENT_ROLE`, `BROWSER_AGENT_GOAL` and `BROWSER_AGENT_BACKSTORY` imported from `config/agents/browser_automation_agent.py`, plus `llm`, `mcps`, `FileReadTool`, `prompt_user_input` and `make_response_concise`.
 - `agents/planner_agent.py` — Initializes a CrewAI `Agent` (variable `planner_agent`) with role/goal/backstory from `config/agents/planner_agent.py`.
 - `agents/implementation_agent.py` — Initializes a CrewAI `Agent` (variable `implementation_agent`) with role/goal/backstory from `config/agents/implementation_agent.py`.
 - `agents/planner.py` — Additional planner-related module.
@@ -22,7 +22,9 @@
 - `config/eval_config.py` — Evaluation/dataset configuration (PHOENIX_BASE_URL, DATASET_A_*).
 - `config/base_config.py` — Base directory configuration.
 - `config/tasks_config.py` — Task-related configuration.
-- `config/agents/browser_automation_agent.py` — Browser agent role/goal/backstory.
+- `config/agents/browser_automation_agent.py` - Resolves the browser agent role/goal/backstory only from Phoenix: fetches the `browser-automation-agent` prompt (tag `dev`) through `get_prompt()`, splits it with `parse_browser_agent_prompt()` into `BROWSER_AGENT_ROLE`, `BROWSER_AGENT_GOAL` and `BROWSER_AGENT_BACKSTORY`, and raises a `RuntimeError` when the prompt cannot be loaded. No prompt text is stored locally.
+- `config/tools/make_response_concise.py` - Resolves the conciseness tool settings: fetches the `conciseness-prompt` Phoenix prompt (tag `dev`) and exposes `CONCISENESS_PROMPT`, `TEMPERATURE` and `MAX_COMPLETION_TOKENS` from the stored version, raising a `RuntimeError` when the prompt cannot be loaded.
+- `config/evals/evaluators/correctness.py` - Resolves the correctness evaluator settings: fetches the `correctness-evaluator` Phoenix prompt (tag `dev`) and exposes `CORRECTNESS_PROMPT`, the stored `TEMPERATURE` and an optional `MAX_COMPLETION_TOKENS`, raising a `RuntimeError` when the prompt cannot be loaded.
 - `config/agents/planner_agent.py` — Planner agent role/goal/backstory (imports browser agent + tool mapping).
 - `config/agents/implementation_agent.py` — Implementation agent role/goal/backstory (empty placeholders).
 - `llm_providers/llm_provider.py` — Common CrewAI LLM construction using shared variables from config/llm_config.py.
@@ -31,7 +33,13 @@
 - `mcp_servers/playwright_mcp.py` — Builds Playwright MCP args/env dynamically and defines `playwright_mcp_server_params` (StdioServerParameters for `MCPServerAdapter`) and `playwright_mcp_server` (crewai `MCPServerStdio` for `Agent.mcps`) + `build_playwright_env`.
 - `callbacks/crew_callbacks.py` — Crew kickoff callbacks (cleanup Playwright snapshot files).
 - `tracing/phoenix_tracing.py` — Registers Phoenix tracer using settings from config/phoenix_config.py.
+- `prompts/manager.py` — Phoenix prompt management helpers: `create_prompt()`, `get_prompt()`, `get_prompt_content()`, `update_prompt()` (creates a new version), `update_prompt_info()` (prompt description/metadata), `delete_prompt()`, `set_prompt_tag()` and `list_prompt_tags()`. `template_format` defaults to `F_STRING`; the model defaults to `LM_STUDIO_MODEL`; optional `temperature` and `max_completion_tokens` are stored as OpenAI invocation parameters.
+- `prompts/__init__.py` — Re-exports the prompt management helpers.
+- `prompts/runners/correctness_evaluator_prompt.py` - Correctness evaluation prompt runner: `NAME` (`"correctness-evaluator"`), `ROLE`, `TEMPLATE_FORMAT`, `TAG` (`"dev"`), `TEMPERATURE` (`0.0`), `DESCRIPTION`, `PROMPT` (aliased as `CORRECTNESS_PROMPT`), and an in-file `__main__` block that calls `create_prompt()` directly and prints the created version.
+- `prompts/runners/browser_automation_ag_prompt.py` - Self-contained browser automation agent prompt runner: defines `BROWSER_AGENT_ROLE`, `BROWSER_AGENT_GOAL` and `BROWSER_AGENT_BACKSTORY` in the file, builds `CONTENT` from them inside `<role>`, `<goal>` and `<backstory>` tags, stores it as a `system` message with `template_format="F_STRING"` and temperature `0.0`, creates the Phoenix version tagged `dev` via an in-file `__main__` block, and exposes `parse_browser_agent_prompt()` to split a stored prompt back into role/goal/backstory.
+- `prompts/runners/conciseness_prompt.py` - Conciseness prompt runner: `NAME` (`"conciseness-prompt"`), `ROLE` (`"system"`), `TEMPLATE_FORMAT` (`"F_STRING"`), `TAG` (`"dev"`), `TEMPERATURE` (`0.6`), `MAX_COMPLETION_TOKENS` (`1024`), `DESCRIPTION`, `PROMPT` (aliased as `CONCISENESS_PROMPT`), and an in-file `__main__` block that calls `create_prompt()` directly and prints the created version. `config/tools/make_response_concise.py` imports `NAME` and `TAG` from it.
 - `custom_tools/prompt_user_input.py` — `prompt_user_input` tool for conditional human input.
+- `custom_tools/make_response_concise.py` - `make_response_concise` tool that rewrites a response concisely via OpenAI chat completions; the system prompt, temperature and max completion tokens all come from `config/tools/make_response_concise.py`.
 - `utils/agent_tools.py` — `get_agent_tool_descriptions(agent)` helper to list tools and descriptions.
 - `frontend/app.py` — Thin Streamlit orchestrator: loads custom CSS, initializes state, renders the chat sidebar, conversation history, active run fragment, run summary, toasts, and the bottom input row.
 - `frontend/state.py` — Session-state management and JSON persistence for chats (under `frontend/chat_history/`); manages current chat, active run state, toast queue, and message/event updates.
@@ -42,7 +50,7 @@
 - `frontend/styles/custom.css` — Custom styles for sidebar, chat bubbles, event cards, and toasts.
 - `crew.py` — Defines a CrewAI `Crew` (variable `crew`) with browser automation agent and task.
 - `main.py` — Entry point: reads a browser task, imports tracing, kicks off `crew`.
-- `browser_automation_crew.py` — Class-based crew wrapper using MCPServerAdapter with lifecycle management; `close()` stops the MCP server adapter; `run()` catches exceptions, prints them, and returns the crew result (or `None` on failure).
+- `browser_automation_crew.py` — Class-based crew wrapper using MCPServerAdapter with lifecycle management; external tools include `FileReadTool`, `prompt_user_input` and `make_response_concise`; `close()` stops the MCP server adapter; `run()` catches exceptions, prints them, and returns the crew result (or `None` on failure).
 - `manual_browser_task.py` — Manual Playwright walkthrough script for the products task.
 - `manual_mcp_tools.py` — Manual MCP tool inspection/execution script.
 - `manual_crew_mcp.py` — Manual crew using MCP adapter (reference).
@@ -54,13 +62,13 @@
 - `evals/experiments/runners/` — Per-task experiment runner scripts.
 - `evals/experiments/runners/demo.py` — Example runner for the QA Playground dataset using the module-level crew.
 - `evals/README.md` - Documentation for the LLM-as-Judge evaluation flow: file layout, how to run `evals/evaluators/runners/information_retrieval_eval.py`, parameters, resume behavior, JSON output shape, and how to add a new evaluator.
-- `evals/evaluators/` - Evaluator package. `__init__.py` imports the shared `decision_llm` from `llm_providers` and `CORRECTNESS_PROMPT` from the templates package, defines the custom `correctness_evaluator` (`ClassificationEvaluator` with `choices={"incorrect": 0, "correct": 1}` and explanations enabled), the built-in `conciseness_evaluator` (`phoenix.evals.metrics.ConcisenessEvaluator`), and the `EVALUATORS` registry.
+- `evals/evaluators/` - Evaluator package. `__init__.py` imports the shared `decision_llm` from `llm_providers` and the correctness prompt + temperature from `config/evals/evaluators/correctness.py`, defines the custom `correctness_evaluator` (`ClassificationEvaluator` with `choices={"incorrect": 0, "correct": 1}`, explanations enabled, and the Phoenix-provided `temperature` passed as an invocation parameter), the built-in `conciseness_evaluator` (`phoenix.evals.metrics.ConcisenessEvaluator`), and the `EVALUATORS` registry.
 - `evals/evaluators/utils.py` - Shared evaluator helpers: `is_missing_output()` (None/empty/`"None"` detection).
-- `evals/evaluators/templates/` - Prompt template modules, e.g. `correctness.py` exposing `CORRECTNESS_PROMPT`.
 - `evals/experiments/loader.py` - Pure data-loading helpers and Phoenix querying for evaluation: `load_experiment_entries()`, `fetch_dataset_examples()`, `fetch_experiment_runs()`, `prepare_evaluation_rows()` (builds rows from an evaluator's input-field schema), `fetch_existing_evaluations()` (queries Phoenix for already-logged evaluations by name), `update_runs_file()` (writes per-evaluator summary counts and an `errors` list back into the runs JSON after every experiment), `get_column_value()`, `shorten_record()` and `get_value()`.
 - `evals/evaluators/evaluator.py` - Thin orchestrator. `get_evaluator_config()` (looks an evaluator up in the registry), `judge_row()` (runs one evaluator over a prepared row), `evaluate_experiment()` (evaluates the first N experiments, reusing existing Phoenix evaluations and logging new ones) and `evaluate_experiments()` (runs several evaluators in sequence).
 - `evals/evaluators/runners/` - Per-task evaluation runner scripts.
 - `evals/evaluators/runners/information_retrieval_eval.py` - Runner that evaluates the Information Retrieval experiments with correctness/conciseness judges.
+- `evals/evaluators/runners/inspect_conciseness_prompt.py` - Runnable inspector that prints the built-in conciseness evaluator's name, labels, and full prompt template.
 - `evals/visualizations/loader.py` - Loads a runs JSON (single object or list), sums `total_samples` across chunks, and aggregates each evaluator's label counts and `errors`.
 - `evals/visualizations/chart.py` - Renders the dark dashboard bar chart from aggregated data (rounded card, grouped bars, legend, KPI tiles) and saves a PNG.
 - `evals/visualizations/visualizer.py` - Orchestrator: `visualize_runs(runs_file)` derives names/counts from the JSON and writes `results/visualizations/<experiment>_bar_chart.png`.

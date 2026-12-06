@@ -54,9 +54,19 @@
 - [x] Add `evals/README.md` documenting the evaluation flow, how to run the evaluator, parameters, resume behavior, JSON output, and adding new evaluators.
 - [x] Add Phoenix built-in `ConcisenessEvaluator` to `EVALUATORS` with `input` (user query) and `output` (agent output).
 - [x] Ensure the JSON output includes a count for every evaluator label, even when the count is `0`.
+- [x] Add `evals/evaluators/runners/inspect_conciseness_prompt.py` to print the built-in conciseness evaluator's labels and prompt template.
+- [x] Add `custom_tools/make_response_concise.py` exposing a `make_response_concise(user_input, response)` CrewAI tool that calls the OpenAI chat completions API against LM Studio with the conciseness system prompt, using module-level `TEMPERATURE` and `MAX_COMPLETION_TOKENS`.
+- [x] Register `make_response_concise` on the browser automation agent in `agents/browser_automation_agent.py` and `browser_automation_crew.py`.
 - [x] Add `evals/visualizations/` with `loader.py` (sums `total_samples` and aggregates evaluator labels/errors across one or more JSON chunks), `chart.py` (dark dashboard bar chart), `visualizer.py` (`visualize_runs(runs_file)`) and a per-experiment runner in `evals/visualizations/runners/`.
 - [x] Add `matplotlib` and `numpy` to `requirements.txt` and install them in the venv.
 - [x] Write generated charts to `evals/results/visualizations/<experiment>_bar_chart.png`.
+- [x] Add `prompts/manager.py` with `create_prompt()`, `get_prompt()`, `update_prompt()`, `update_prompt_info()`, `delete_prompt()`, `set_prompt_tag()` and `list_prompt_tags()`; `create_prompt()` takes only `name` and `content` as mandatory arguments, defaults `template_format` to `F_STRING`, and defaults the model to `LM_STUDIO_MODEL`.
+- [x] Add `prompts/__init__.py` re-exporting the prompt management helpers.
+- [x] Add `prompts/correctness_evaluator_prompt.py` with the versioned correctness judge prompt constants (`NAME`, `ROLE`, `TEMPLATE_FORMAT`, `TAG`, `TEMPERATURE`, `DESCRIPTION`, `PROMPT`/`CORRECTNESS_PROMPT`) and an in-file `__main__` block that calls `create_prompt()` directly and prints the created version.
+- [x] Re-export `CORRECTNESS_PROMPT` from `prompts/correctness_evaluator_prompt.py` in `evals/evaluators/templates/correctness.py` to keep one source of truth.
+- [x] Create the Phoenix `correctness-evaluator` prompt version tagged `dev`.
+- [x] Add `prompts/browser_automation_ag_prompt.py` that defines `BROWSER_AGENT_ROLE`, `BROWSER_AGENT_GOAL` and `BROWSER_AGENT_BACKSTORY` in the file itself, builds the system prompt inside `<role>`, `<goal>` and `<backstory>` tags, and calls `create_prompt()` in an in-file `__main__` block.
+- [x] Create the Phoenix `browser-automation-agent` prompt version (system message, `F_STRING`, temperature `0.0`) tagged `dev`.
 - [ ] Run LLM-as-Judge evaluation over the completed Information Retrieval experiments.
 - [x] Fix `Agent.mcps` validation by using crewai `MCPServerStdio` for native MCP and `StdioServerParameters` for `MCPServerAdapter`.
 - [x] Add `event_listener.py` with `CustomEventListener` logging agent/task/tool started/completed events and storing completed outputs in `self.results` keyed by `agent_id`, `task_id`, and `tool_name`.
@@ -100,6 +110,19 @@
 
 ## Next
 
+- [ ] Add a prompt registry covering the versioned prompt modules.
+- [ ] Add a sync runner that pushes registered prompt modules to Phoenix and tags the promoted version with the prompt's configured tag.
+- [x] Add `prompts/conciseness_prompt.py` with the versioned conciseness prompt constants (`NAME` = `"conciseness-prompt"`, `ROLE` = `"system"`, `TEMPLATE_FORMAT` = `"F_STRING"`, `TAG` = `"dev"`, `TEMPERATURE` = `0.6`, `DESCRIPTION`, `PROMPT`/`CONCISENESS_PROMPT`) and an in-file `__main__` block that calls `create_prompt()` directly and prints the created version.
+- [x] Make `custom_tools/make_response_concise.py` import `CONCISENESS_PROMPT` from `prompts/conciseness_prompt.py` instead of holding its own inline prompt.
+- [x] Add `config/tools/make_response_concise.py` that fetches the Phoenix `conciseness-prompt` (tag `dev`) and exposes `CONCISENESS_PROMPT`, `TEMPERATURE` and `MAX_COMPLETION_TOKENS` from the stored version, raising a `RuntimeError` when the prompt cannot be loaded; `custom_tools/make_response_concise.py` reads all three values from it.
+- [x] Add optional `max_completion_tokens` support to `create_prompt()` and `update_prompt()` in `prompts/manager.py`, stored as an OpenAI invocation parameter next to `temperature`.
+- [x] Store `MAX_COMPLETION_TOKENS = 1024` on the Phoenix `conciseness-prompt` version (tag `dev`) through the runner and read it back in the tool config.
+- [x] Delete `evals/evaluators/templates/correctness.py` and add `config/evals/evaluators/correctness.py`, which fetches the `correctness-evaluator` Phoenix prompt (tag `dev`), exposes `CORRECTNESS_PROMPT`, the stored `TEMPERATURE` and an optional `MAX_COMPLETION_TOKENS`, and raises a `RuntimeError` when the prompt cannot be loaded.
+- [x] Build `correctness_evaluator` with the Phoenix-provided temperature as an invocation parameter (and max completion tokens when the prompt version stores them).
+- [x] Create the Phoenix `conciseness-prompt` prompt version (system message, `F_STRING`, temperature `0.6`) tagged `dev`.
+- [x] Move the Phoenix fetch for the browser agent prompt into `config/agents/browser_automation_agent.py`, which exposes `BROWSER_AGENT_ROLE`, `BROWSER_AGENT_GOAL` and `BROWSER_AGENT_BACKSTORY` (Phoenix `browser-automation-agent`, tag `dev`), stores no local prompt text and raises a `RuntimeError` when the prompt cannot be loaded; `agents/browser_automation_agent.py` imports those variables directly.
+- [x] Verify the prompt manager operations (`create_prompt`, `get_prompt`, `get_prompt_content`, `update_prompt`, `update_prompt_info`, `delete_prompt`, `set_prompt_tag`, `list_prompt_tags`) with a mocked Phoenix client and confirm all three `dev` prompts resolve with matching content.
+- [ ] Integrate versioned prompts into the correctness evaluator, with a local fallback when Phoenix is unreachable.
 - [ ] Implement application features per project breakdown.
 - [ ] Add scrolling support for long conversations.
 - [ ] Add CSS styling and theming polish.

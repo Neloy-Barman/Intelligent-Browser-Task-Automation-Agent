@@ -88,7 +88,8 @@ def _load_chat(chat_id: str) -> Optional[Dict[str, Any]]:
             chat = json.load(file)
         chat = _migrate_chat(chat)
         return chat
-    except (json.JSONDecodeError, OSError):
+    except (json.JSONDecodeError, OSError) as error:
+        print(f"Warning: failed to load chat {chat_id}: {error}")
         return None
 
 
