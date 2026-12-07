@@ -5,6 +5,8 @@ from config.llm_config import (
     LLM_BASE_URL,
     LLM_IS_LITELLM,
     LLM_MODEL,
+    LLM_REASONING_EFFORT,
+    LLM_SEED,
     LLM_TEMPERATURE,
     LLM_TIMEOUT,
     LM_STUDIO_MODEL_CONTEXT_WINDOW_SIZE,
@@ -15,6 +17,8 @@ kwargs = {
     "model": LLM_MODEL,
     "api_key": LLM_API_KEY,
     "temperature": LLM_TEMPERATURE,
+    "seed": LLM_SEED,
+    "reasoning_effort": LLM_REASONING_EFFORT,
     "timeout": LLM_TIMEOUT,
 }
 if LLM_BASE_URL:

@@ -11,8 +11,8 @@ from config.playwright_config import PLAYWRIGHT_MCP_OUTPUT_DIR
 
 
 def main():
-    # Direct task input (edit this value as needed)
-    user_task = "Visit https://qa-playground-automation-testing.onrender.com/ and provide the names of all available products."
+    # # Direct task input (edit this value as needed)
+    # user_task = "Visit https://qa-playground-automation-testing.onrender.com/ and provide the names of all available products."
 
     # user_task = "Visit https://qa-playground-automation-testing.onrender/ and provide the names of all available products."
 
@@ -20,7 +20,7 @@ def main():
 
     # user_task = "Visit https://qa-playground-automation-testing.onrender.com/ and tell me what this website is about."
 
-    # user_task = "Provide me with all the book names from qa-playground-automation-testing.onrender.com"
+    user_task = "Provide me with all the book names from qa-playground-automation-testing.onrender.com"
 
     # user_task = (
     #     "What products are out-of-stock qa-playground-automation-testing.onrender.com"
@@ -35,11 +35,11 @@ def main():
 
     # user_task = "Price for wireless mouse in https://www.daraz.com.bd/#?"
 
-    user_task = """
-    1. Navigate to https://qa-playground-automation-testing.onrender.com/login
-    2. Login using email address: charlie@qaplayground.test and password: Customer123!
-    3. Tell me my name.
-    """
+    # user_task = """
+    # 1. Navigate to https://qa-playground-automation-testing.onrender.com/login
+    # 2. Login using email address: charlie@qaplayground.test and password: Customer123!
+    # 3. Tell me my name.
+    # """
 
     # Prompt-based input (commented out for now)
     # user_task = input("Enter the browser automation task: ").strip()

@@ -7,7 +7,7 @@ from config.agents.browser_automation_agent import (
     BROWSER_AGENT_ROLE,
 )
 from config.base_config import BASE_DIR
-from custom_tools.make_response_concise import make_response_concise
+from custom_tools.make_content_concise import make_content_concise
 from custom_tools.prompt_user_input import prompt_user_input
 from llm_providers import llm
 from mcp_servers.playwright_mcp import playwright_mcp_server
@@ -29,7 +29,7 @@ browser_automation_agent = Agent(
             ),
         ),
         prompt_user_input,
-        make_response_concise,
+        make_content_concise,
     ],
     verbose=True,
 )

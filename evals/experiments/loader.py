@@ -91,24 +91,31 @@ def fetch_existing_evaluations(
     return existing
 
 
-def load_experiment_entries(runs_file, count):
-    """Return the first `count` experiment entries from a runs JSON file."""
+def load_experiment_entries(runs_file, count=None):
+    """Return the first `count` experiment entries from a runs JSON file.
+
+    When `count` is None, every entry in the file is returned.
+    """
     with open(runs_file, "r", encoding="utf-8") as file:
         entries = json.load(file)
 
     print(f"[load_experiment_entries] file: {runs_file}")
     print(
-        f"[load_experiment_entries] requested: {count}, " f"available: {len(entries)}"
+        f"[load_experiment_entries] requested: "
+        f"{'all' if count is None else count}, available: {len(entries)}"
     )
 
-    if count < 1 or count > len(entries):
-        names = ", ".join(entry["experiment_name"] for entry in entries)
-        raise ValueError(
-            f"Cannot evaluate {count} experiment(s): '{runs_file}' contains "
-            f"{len(entries)} ({names})."
-        )
+    if count is None:
+        selected = entries
+    else:
+        if count < 1 or count > len(entries):
+            names = ", ".join(entry["experiment_name"] for entry in entries)
+            raise ValueError(
+                f"Cannot evaluate {count} experiment(s): '{runs_file}' contains "
+                f"{len(entries)} ({names})."
+            )
+        selected = entries[:count]
 
-    selected = entries[:count]
     print(
         "[load_experiment_entries] selected: "
         + ", ".join(entry["experiment_name"] for entry in selected)
@@ -154,8 +161,13 @@ def fetch_experiment_runs(
     experiment_id,
     output_keys,
     base_url=PHOENIX_BASE_URL,
+    defaults=None,
 ):
-    """Fetch experiment task runs with only the requested output keys."""
+    """Fetch experiment task runs with only the requested output keys.
+
+    `defaults` maps an output key to the value used when the run output does not
+    contain it. Keys without a default still raise a KeyError.
+    """
     client = Client(base_url=base_url)
     experiment = client.experiments.get_experiment(experiment_id=experiment_id)
 
@@ -167,7 +179,16 @@ def fetch_experiment_runs(
             "trace_id": run.get("trace_id"),
         }
         for key in output_keys:
-            row[key] = get_column_value(run["output"], key)
+            try:
+                row[key] = get_column_value(run["output"], key)
+            except KeyError:
+                if defaults is None or key not in defaults:
+                    raise
+                row[key] = defaults[key]
+                print(
+                    f"[fetch_experiment_runs] {key} missing, using default "
+                    f"{defaults[key]!r}"
+                )
         runs.append(row)
 
     print(

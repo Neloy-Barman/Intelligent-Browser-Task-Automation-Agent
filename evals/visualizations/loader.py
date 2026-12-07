@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from evals.experiments.utils import resolve_runs_files
+
 ERRORS_KEY = "errors"
 
 
@@ -14,17 +16,21 @@ def load_runs(runs_file):
     return data if isinstance(data, list) else [data]
 
 
-def slugify(value):
-    """Convert a name into a lowercase file-safe slug."""
-    slug = re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
-    return slug or "visualization"
+def sanitize_file_stem(value):
+    """Convert a file stem into an underscore-separated name, keeping case."""
+    stem = re.sub(r"[^A-Za-z0-9]+", "_", value).strip("_")
+    return stem or "visualization"
 
 
-def build_output_path(runs_file, experiment_name):
-    """Return the chart path inside the results/visualizations folder."""
-    results_dir = Path(runs_file).resolve().parent
-    output_dir = results_dir / "visualizations"
-    return output_dir / f"{slugify(experiment_name)}_bar_chart.png"
+def build_output_path(runs_file):
+    """Return the chart path inside the runs file's visualizations folder.
+
+    The chart is named after the runs JSON file, so every JSON in a folder gets
+    its own chart instead of overwriting the others.
+    """
+    runs_path = Path(runs_file).resolve()
+    output_dir = runs_path.parent / "visualizations"
+    return output_dir / f"{sanitize_file_stem(runs_path.stem)}_bar_chart.png"
 
 
 def get_experiment_name(entries, runs_file):

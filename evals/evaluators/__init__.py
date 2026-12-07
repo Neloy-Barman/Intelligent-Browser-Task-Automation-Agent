@@ -6,6 +6,11 @@ from config.evals.evaluators.correctness import (
     MAX_COMPLETION_TOKENS,
     TEMPERATURE,
 )
+from evals.evaluators.conciseness_tool import (
+    conciseness_tool_call_count,
+    conciseness_tool_called,
+    conciseness_tool_is_last,
+)
 from llm_providers.decision_llm_provider import decision_llm
 
 invocation_parameters = {"temperature": TEMPERATURE}
@@ -48,5 +53,35 @@ EVALUATORS = {
             "input": ("example", "input.question"),
             "output": ("run", "agent_output"),
         },
+    },
+    "conciseness_tool_called": {
+        "evaluator": conciseness_tool_called,
+        "input_fields": {
+            "conciseness_tool": ("run", "conciseness_tool"),
+        },
+        "input_defaults": {
+            "conciseness_tool": {},
+        },
+        "annotator_kind": "CODE",
+    },
+    "conciseness_tool_call_count": {
+        "evaluator": conciseness_tool_call_count,
+        "input_fields": {
+            "conciseness_tool": ("run", "conciseness_tool"),
+        },
+        "input_defaults": {
+            "conciseness_tool": {},
+        },
+        "annotator_kind": "CODE",
+    },
+    "conciseness_tool_is_last": {
+        "evaluator": conciseness_tool_is_last,
+        "input_fields": {
+            "conciseness_tool": ("run", "conciseness_tool"),
+        },
+        "input_defaults": {
+            "conciseness_tool": {},
+        },
+        "annotator_kind": "CODE",
     },
 }

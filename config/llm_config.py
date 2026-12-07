@@ -31,4 +31,6 @@ else:
 
 # Shared LLM settings
 LLM_TEMPERATURE = 0.0
+LLM_SEED = 42
+LLM_REASONING_EFFORT = "none"
 LLM_TIMEOUT = 120  # seconds

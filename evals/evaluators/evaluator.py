@@ -19,7 +19,7 @@ from phoenix.client import Client
 
 from config.eval_config import PHOENIX_BASE_URL
 from evals.evaluators import EVALUATORS
-from evals.evaluators.utils import is_missing_output
+from evals.evaluators.utils import is_missing_output, resolve_runs_files
 from evals.experiments.loader import (
     fetch_dataset_examples,
     fetch_existing_evaluations,
@@ -28,6 +28,9 @@ from evals.experiments.loader import (
     prepare_evaluation_rows,
     update_runs_file,
 )
+
+# Phoenix annotator kind for evaluators that do not call an LLM.
+DEFAULT_ANNOTATOR_KIND = "LLM"
 
 
 def get_evaluator_config(name):
@@ -74,12 +77,20 @@ def evaluate_experiment(
 ):
     """Evaluate the first `count` experiments with the named evaluator.
 
-    Already-logged evaluations for the same evaluator name are reused so the
-    batch can be resumed after an interruption.
+    `count=None` evaluates every entry in the file. Already-logged evaluations
+    for the same evaluator name are reused so the batch can be resumed after an
+    interruption.
     """
     config = get_evaluator_config(evaluator_name)
     evaluator = config["evaluator"]
     input_fields = config["input_fields"]
+    annotator_kind = config.get("annotator_kind", DEFAULT_ANNOTATOR_KIND)
+    input_defaults = config.get("input_defaults", {})
+    run_defaults = {
+        column: input_defaults[field_name]
+        for field_name, (source, column) in input_fields.items()
+        if source == "run" and field_name in input_defaults
+    }
 
     try:
         entries = load_experiment_entries(runs_file, count)
@@ -112,6 +123,7 @@ def evaluate_experiment(
             entry["experiment_id"],
             output_keys,
             base_url=base_url,
+            defaults=run_defaults,
         )
         example_ids = {run["dataset_example_id"] for run in runs}
         examples = fetch_dataset_examples(
@@ -168,7 +180,7 @@ def evaluate_experiment(
                     experiment_run_id=row["experiment_run_id"],
                     trace_id=row["trace_id"],
                     name=evaluator_name,
-                    annotator_kind="LLM",
+                    annotator_kind=annotator_kind,
                     score=judgment["score"],
                     label=judgment["label"],
                     explanation=judgment["explanation"],
@@ -197,7 +209,7 @@ def evaluate_experiment(
                         experiment_run_id=row["experiment_run_id"],
                         trace_id=row["trace_id"],
                         name=evaluator_name,
-                        annotator_kind="LLM",
+                        annotator_kind=annotator_kind,
                         score=judgment["score"],
                         label=judgment["label"],
                         explanation=judgment["explanation"],
@@ -267,4 +279,44 @@ def evaluate_experiments(
             base_url=base_url,
         )
         all_summaries.extend(summaries)
+    return all_summaries
+
+
+def evaluate_runs(
+    runs_source,
+    evaluator_names,
+    count=None,
+    base_url=PHOENIX_BASE_URL,
+):
+    """Evaluate one or more runs files with the named evaluators.
+
+    Args:
+        runs_source: A folder, a runs JSON path, or a list of those. A folder
+            expands to its direct chunk JSONs and skips the aggregate
+            <dataset>.json.
+        evaluator_names: Evaluator names to run on every file.
+        count: Experiments per file; None evaluates every entry in each file.
+        base_url: Phoenix base URL.
+
+    Returns:
+        Every summary produced across the files, in file order.
+    """
+    runs_files = resolve_runs_files(runs_source)
+    all_summaries = []
+
+    for runs_file in runs_files:
+        print(f"[evaluate_runs] file: {runs_file}")
+        all_summaries.extend(
+            evaluate_experiments(
+                runs_file=str(runs_file),
+                count=count,
+                evaluator_names=evaluator_names,
+                base_url=base_url,
+            )
+        )
+
+    print(
+        f"[evaluate_runs] files: {len(runs_files)}, "
+        f"summaries: {len(all_summaries)}"
+    )
     return all_summaries

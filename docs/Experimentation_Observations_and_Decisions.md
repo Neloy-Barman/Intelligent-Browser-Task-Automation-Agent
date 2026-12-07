@@ -31,10 +31,10 @@ on the browser automation agent.
 
 ### Evaluation Data Loading
 
-- Finished experiments are evaluated from the runs metadata files in
-  `evals/results/`.
-  (e.g. `Information_Retrieval_runs.json`), which hold `experiment_id`, `dataset_id`
-  and `splits` per run.
+- Finished experiments are evaluated from the runs metadata files under
+  `evals/results/<dataset>/<experiment group>/` (e.g.
+  `evals/results/Information_Retrieval/Information_Retrieval/Information_Retrieval.json`),
+  which hold `experiment_id`, `dataset_id` and `splits` per run.
 - `evals/evaluators/evaluator.py` fetches each experiment from Phoenix by
   `experiment_id` and joins every task run to its dataset example through
   `dataset_example_id`, so the evaluated examples are exactly the ones the
@@ -43,9 +43,9 @@ on the browser automation agent.
   `output.expected_answer`, `metadata.difficulty`, `output.agent_output`,
   `start_time`. Run output keys are read inside the run's `output` dict
   (e.g. `agent_output`).
-- The number of experiments to evaluate is the first N entries of the runs JSON;
-  a value outside `1..len(entries)` raises an error listing the available
-  experiments instead of starting.
+- The number of experiments to evaluate is the first N entries of the runs JSON
+  (`N = None` means every entry); a value outside `1..len(entries)` raises an error
+  listing the available experiments instead of starting.
 
 ### LLM-as-Judge Correctness
 
@@ -99,12 +99,35 @@ on the browser automation agent.
   list with `example_id` and `error` for failed rows, and no redundant `total`
   because `total_samples` is already stored at the experiment level.
 - Results are logged to Phoenix through `client.experiments.log_evaluation` with
-  `annotator_kind="LLM"` and the run's `trace_id`, so they appear on the
+  the evaluator's `annotator_kind` (`"LLM"` by default, `"CODE"` for the
+  code-based evaluators) and the run's `trace_id`, so they appear on the
   experiment run and its trace.
 - `DecisionModel` was rejected for this setup: the installed Phoenix adapter
   requires `openai>=3.26.0` with a `decisions` resource (installed `openai` is
   `2.54.0` and has no `decisions` attribute) and calls a hosted `/v1/decisions`
   API that LM Studio does not serve.
+
+### Code-Based Conciseness Tool Evaluators
+
+- The information retrieval task returns a nested `conciseness_tool` dict with
+  `called`, `call_count` and `is_last`, so these are evaluated with plain Python
+  instead of an LLM judge.
+- `evals/evaluators/conciseness_tool.py` defines three `create_evaluator`
+  evaluators with `kind="code"`, registered in `EVALUATORS` with
+  `annotator_kind="CODE"`:
+  - `conciseness_tool_called` -> `called` / `not_called`.
+  - `conciseness_tool_call_count` -> `not_called` / `called_once` /
+    `called_multiple` (two or more calls).
+  - `conciseness_tool_is_last` -> `is_last` / `not_last` / `not_called`.
+- A missing or malformed summary is normalized to a not-called summary, so old
+  experiments or failed samples are labelled `not_called` instead of aborting
+  the batch. The registry entry declares `input_defaults={"conciseness_tool": {}}`
+  and `fetch_experiment_runs()` applies it only when the run output omits the
+  key; runs with a genuinely empty summary are not treated as errors.
+- `call_count` keeps the exact number as its numeric score (0, 1, 2, ...) while
+  its label is bucketed, so the raw average stays available in Phoenix.
+- Each evaluator declares `labels`, so `update_runs_file()` still zero-fills
+  labels that did not occur and the chart keeps a stable set of bars.
 
 ### Visualization
 
@@ -118,10 +141,23 @@ on the browser automation agent.
   This keeps the chart deterministic without hard-coding evaluator names.
 - The chart is rendered with matplotlib primitives (rounded card, grouped bars,
   group headings, legend and percentage tiles) and saved to
-  `evals/results/visualizations/<experiment>_bar_chart.png`.
+  `<runs file folder>/visualizations/<runs file stem>_bar_chart.png`.
 - `evals/visualizations/visualizer.py` exposes `visualize_runs(runs_file)`;
   per-experiment runners live under `evals/visualizations/runners/` and pass
   only the JSON path.
+
+### Evaluation Report
+
+- Results are recorded in `docs/EVALUATION_REPORT.md` as one block per
+  experiment. The experiment name cell spans the whole block, and every
+  evaluator sits side by side in its own three columns: the evaluator heading,
+  its levels (`Correct`/`Incorrect`/`Errors`, `Concise`/`Verbose`/`Errors`) and
+  their counts on the next row.
+- A single aggregate chart spans all level columns at the bottom of the block,
+  because the rendered chart already contains every evaluator.
+- The table is written as HTML so the experiment name can span rows and each
+  evaluator heading can span its level columns; plain Markdown tables cannot
+  merge cells.
 
 ### Information Retrieval (split1)
 

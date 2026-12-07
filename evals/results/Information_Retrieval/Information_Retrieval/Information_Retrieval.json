@@ -3,9 +3,7 @@
     "experiment_name": "Information Retrieval (split1)",
     "total_samples": 10,
     "failed_samples": 0,
-    "splits": [
-      "split1"
-    ],
+    "splits": ["split1"],
     "time_taken": "43 minutes 51 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxNA==",
     "dataset_id": "RGF0YXNldDoy",
@@ -32,10 +30,7 @@
     "experiment_name": "Information Retrieval (split2, split3)",
     "total_samples": 20,
     "failed_samples": 0,
-    "splits": [
-      "split2",
-      "split3"
-    ],
+    "splits": ["split2", "split3"],
     "time_taken": "64 minutes 58 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxNQ==",
     "dataset_id": "RGF0YXNldDoy",
@@ -88,11 +83,7 @@
     "experiment_name": "Information Retrieval (split4, split5, split6)",
     "total_samples": 30,
     "failed_samples": 0,
-    "splits": [
-      "split4",
-      "split5",
-      "split6"
-    ],
+    "splits": ["split4", "split5", "split6"],
     "time_taken": "110 minutes 56 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxNg==",
     "dataset_id": "RGF0YXNldDoy",
@@ -129,10 +120,7 @@
     "experiment_name": "Information Retrieval (split7, split8)",
     "total_samples": 20,
     "failed_samples": 0,
-    "splits": [
-      "split7",
-      "split8"
-    ],
+    "splits": ["split7", "split8"],
     "time_taken": "41 minutes 37 seconds",
     "experiment_id": "RXhwZXJpbWVudDoxOA==",
     "dataset_id": "RGF0YXNldDoy",
@@ -225,10 +213,7 @@
     "experiment_name": "Information Retrieval (split9, split10)",
     "total_samples": 20,
     "failed_samples": 0,
-    "splits": [
-      "split9",
-      "split10"
-    ],
+    "splits": ["split9", "split10"],
     "time_taken": "116 minutes 3 seconds",
     "experiment_id": "RXhwZXJpbWVudDoyMA==",
     "dataset_id": "RGF0YXNldDoy",
@@ -275,5 +260,82 @@
         }
       }
     ]
+  },
+  {
+    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "total_samples": 10,
+    "failed_samples": 0,
+    "splits": ["split1"],
+    "time_taken": "19 minutes 16 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyMQ==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
+  },
+  {
+    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "total_samples": 10,
+    "failed_samples": 0,
+    "splits": ["split1"],
+    "time_taken": "0 minutes 48 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyMg==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
+  },
+  {
+    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "total_samples": 10,
+    "failed_samples": 0,
+    "splits": ["split1"],
+    "time_taken": "8 minutes 52 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyMw==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
+  },
+  {
+    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "total_samples": 10,
+    "failed_samples": 0,
+    "splits": ["split1"],
+    "time_taken": "1 minutes 36 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyNA==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
+  },
+  {
+    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "total_samples": 10,
+    "failed_samples": 0,
+    "splits": ["split1"],
+    "time_taken": "4 minutes 39 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyNQ==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
+  },
+  {
+    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Added",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split1", "split2"],
+    "time_taken": "2 minutes 17 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyNg==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
+  },
+  {
+    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Added",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split1", "split2"],
+    "time_taken": "48 minutes 24 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyNw==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval"
   }
 ]

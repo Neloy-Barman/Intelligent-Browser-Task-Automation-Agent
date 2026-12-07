@@ -1,5 +1,7 @@
 from typing import Any, Literal
+from urllib.parse import quote
 
+import httpx
 from phoenix.client import Client
 from phoenix.client.types.prompts import PromptVersion
 
@@ -9,7 +11,55 @@ from config.llm_config import LM_STUDIO_MODEL
 MessageRole = Literal["system", "user", "assistant"]
 TemplateFormat = Literal["F_STRING", "MUSTACHE", "NONE"]
 
+LATEST_PROMPT_VERSION = "latest"
+VERSION_LIST_LIMIT = 100
+REQUEST_TIMEOUT_SECONDS = 30
+
 _client = Client(base_url=PHOENIX_BASE_URL)
+
+
+def list_prompt_versions(name: str) -> list[dict[str, Any]]:
+    """
+    List every version recorded for a prompt, newest first.
+
+    Args:
+        name: Identifier for the prompt.
+
+    Returns:
+        The raw version payloads.
+
+    Raises:
+        httpx.HTTPStatusError: If Phoenix returns an unsuccessful status code.
+    """
+    url = f"{PHOENIX_BASE_URL}/v1/prompts/{quote(name, safe='')}/versions"
+    versions: list[dict[str, Any]] = []
+    cursor: str | None = None
+
+    while True:
+        params: dict[str, Any] = {"limit": VERSION_LIST_LIMIT}
+        if cursor is not None:
+            params["cursor"] = cursor
+        response = httpx.get(url, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
+        response.raise_for_status()
+        payload = response.json()
+        versions.extend(payload.get("data", []))
+        cursor = payload.get("next_cursor")
+        if cursor is None:
+            return versions
+
+
+def version_belongs_to_prompt(name: str, version: str) -> bool:
+    """
+    Return whether a version ID is recorded for the prompt.
+
+    Args:
+        name: Identifier for the prompt.
+        version: Phoenix prompt version ID.
+
+    Returns:
+        True when the version belongs to the prompt.
+    """
+    return any(item.get("id") == version for item in list_prompt_versions(name))
 
 
 def create_prompt(
@@ -94,14 +144,30 @@ def create_prompt(
     return version
 
 
-def get_prompt(name: str, *, tag: str | None = None) -> PromptVersion:
+def get_prompt(
+    name: str,
+    *,
+    tag: str | None = None,
+    version: str | None = None,
+) -> PromptVersion:
     """
     Retrieve a prompt version by prompt name.
 
+    Resolution order:
+        1. The exact version ID when `version` is a concrete ID that belongs to
+           the prompt.
+        2. The version carrying `tag` when a tag is given.
+        3. The latest version of the prompt.
+
+    A concrete version that does not belong to the prompt falls back directly to
+    the latest version, printing a warning.
+
     Args:
         name: Identifier for the prompt.
-        tag: Optional tag to retrieve a specific version. When omitted, the
-            latest version is returned.
+        tag: Optional tag that selects a version.
+        version: Optional version ID taken from the Phoenix dashboard. The
+            sentinel `"latest"` (or `None`) resolves through the tag and then
+            the latest version.
 
     Returns:
         The requested prompt version.
@@ -109,7 +175,25 @@ def get_prompt(name: str, *, tag: str | None = None) -> PromptVersion:
     Raises:
         ValueError: If the prompt or tag is not found.
     """
-    return _client.prompts.get(prompt_identifier=name, tag=tag)
+    if version and version != LATEST_PROMPT_VERSION:
+        if version_belongs_to_prompt(name, version):
+            return _client.prompts.get(prompt_version_id=version)
+        print(
+            f"Prompt version {version!r} does not belong to {name!r}; "
+            f"falling back to the latest version."
+        )
+        return _client.prompts.get(prompt_identifier=name)
+
+    if tag:
+        try:
+            return _client.prompts.get(prompt_identifier=name, tag=tag)
+        except Exception as error:
+            print(
+                f"Prompt {name!r} with tag {tag!r} could not be loaded "
+                f"({error}); falling back to the latest version."
+            )
+
+    return _client.prompts.get(prompt_identifier=name)
 
 
 def update_prompt(
@@ -256,6 +340,7 @@ def get_prompt_content(
     name: str,
     *,
     tag: str | None = None,
+    version: str | None = None,
     role: MessageRole | None = None,
 ) -> str:
     """
@@ -264,6 +349,9 @@ def get_prompt_content(
     Args:
         name: Identifier for the prompt.
         tag: Optional tag that selects the version to fetch.
+        version: Optional version ID that selects the version to fetch. The
+            sentinel `"latest"` (or `None`) resolves through the tag and then
+            the latest version.
         role: Optional message role to select a specific message. When
             omitted, the first message's content is returned.
 
@@ -274,8 +362,8 @@ def get_prompt_content(
         ValueError: If the prompt has no messages or no message with the
             requested role.
     """
-    version = get_prompt(name, tag=tag)
-    messages = version._dumps().get("template", {}).get("messages", [])
+    prompt_version = get_prompt(name, tag=tag, version=version)
+    messages = prompt_version._dumps().get("template", {}).get("messages", [])
 
     if role is not None:
         for message in messages:

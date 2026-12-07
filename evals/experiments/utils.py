@@ -2,6 +2,65 @@
 
 import json
 import os
+import re
+from pathlib import Path
+
+COMPLETE_DATA_LABEL = "Complete Data"
+
+
+def slugify_name(value: str) -> str:
+    """Convert a name into an underscore-separated file/folder-safe slug."""
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", value).strip("_")
+    return slug or "unnamed"
+
+
+def is_aggregate_runs_file(path) -> bool:
+    """Return True when a runs JSON is the aggregate named after its dataset folder.
+
+    Layout: evals/results/<dataset>/<experiment group>/<dataset>.json
+    """
+    path = Path(path)
+    return path.stem == path.parent.name
+
+
+def resolve_runs_files(runs_source) -> list:
+    """Expand a folder, a file path or a list of those into runs JSON files.
+
+    A folder contributes its direct *.json files except the aggregate
+    <dataset>.json; a file is used as given. Order is preserved and duplicate
+    paths are removed.
+    """
+    if isinstance(runs_source, (str, os.PathLike)):
+        sources = [runs_source]
+    else:
+        sources = list(runs_source)
+
+    files = []
+    for source in sources:
+        path = Path(source)
+        if path.is_dir():
+            candidates = sorted(path.glob("*.json"))
+            if not candidates:
+                raise ValueError(f"No JSON files found in {path}.")
+            chunks = [item for item in candidates if not is_aggregate_runs_file(item)]
+            if not chunks:
+                raise ValueError(
+                    f"No chunk JSON files found in {path} (only the aggregate was present)."
+                )
+            files.extend(chunks)
+        elif path.is_file():
+            files.append(path)
+        else:
+            raise FileNotFoundError(f"Runs path not found: {path}")
+
+    unique = []
+    seen = set()
+    for item in files:
+        resolved = item.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            unique.append(item)
+    return unique
 
 
 def prepare_splits(split_numbers) -> list:
@@ -10,10 +69,19 @@ def prepare_splits(split_numbers) -> list:
     return [f"split{number}" for number in split_numbers]
 
 
-def build_experiment_name(dataset_name: str, splits) -> str:
-    """Build the experiment name from the dataset name and selected splits."""
-    split_label = ", ".join(splits) if splits else "Complete Data"
-    return f"{dataset_name} ({split_label})"
+def build_split_label(splits) -> str:
+    """Build the split label used in experiment names and file names."""
+    return ", ".join(splits) if splits else COMPLETE_DATA_LABEL
+
+
+def build_experiment_name(dataset_name: str, splits, suffix: str = "") -> str:
+    """Build the experiment name from the dataset name, selected splits and suffix."""
+    return f"{dataset_name} ({build_split_label(splits)}){suffix}"
+
+
+def build_experiment_group_name(dataset_name: str, suffix: str = "") -> str:
+    """Build the experiment variant name shared by all of its chunks."""
+    return f"{dataset_name}{suffix}"
 
 
 def format_time_taken(seconds: float) -> str:
@@ -23,13 +91,103 @@ def format_time_taken(seconds: float) -> str:
     return f"{minutes} minutes {secs} seconds"
 
 
-def build_runs_file_path(dataset_name: str, results_dir="evals/results") -> str:
-    """Build the path for a runs JSON file from a dataset name."""
+def build_results_root(results_dir="evals/results") -> str:
+    """Return the absolute results directory of the project."""
     return os.path.join(
         os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")),
         results_dir,
-        f"{dataset_name.replace(' ', '_')}_runs.json",
     )
+
+
+def build_experiment_group_dir(
+    dataset_name: str,
+    experiment_group: str,
+    results_dir="evals/results",
+) -> str:
+    """Return the folder that holds every chunk of an experiment variant."""
+    return os.path.join(
+        build_results_root(results_dir),
+        slugify_name(dataset_name),
+        slugify_name(experiment_group),
+    )
+
+
+def build_runs_file_path(
+    dataset_name: str,
+    experiment_group: str,
+    split_label: str,
+    results_dir="evals/results",
+) -> str:
+    """Build the path for a chunk runs file.
+
+    Layout: <results_dir>/<dataset>/<experiment group>/<split label>.json
+    Every part is slugified so names use only letters, digits and underscores.
+    """
+    return os.path.join(
+        build_experiment_group_dir(dataset_name, experiment_group, results_dir),
+        f"{slugify_name(split_label)}.json",
+    )
+
+
+def build_aggregate_runs_file_path(
+    dataset_name: str,
+    experiment_group: str,
+    results_dir="evals/results",
+) -> str:
+    """Build the path of the aggregate runs file inside an experiment group folder."""
+    return os.path.join(
+        build_experiment_group_dir(dataset_name, experiment_group, results_dir),
+        f"{slugify_name(dataset_name)}.json",
+    )
+
+
+def find_split_conflicts(
+    dataset_name: str,
+    experiment_group: str,
+    requested_splits,
+    results_dir="evals/results",
+) -> list:
+    """Find chunk runs files in the experiment folder that already used a split.
+
+    Args:
+        dataset_name: Dataset the experiment belongs to.
+        experiment_group: Experiment variant name shared by its chunks.
+        requested_splits: Split names the upcoming run will use.
+        results_dir: Results directory relative to the project root.
+
+    Returns:
+        One dict per conflicting file with its path, file name, every split it
+        already used and the splits that overlap the requested ones.
+    """
+    folder = build_experiment_group_dir(dataset_name, experiment_group, results_dir)
+    aggregate_file = os.path.abspath(
+        build_aggregate_runs_file_path(dataset_name, experiment_group, results_dir)
+    )
+    requested = set(requested_splits)
+    conflicts = []
+
+    if not os.path.isdir(folder):
+        return conflicts
+
+    for file_name in sorted(os.listdir(folder)):
+        path = os.path.normpath(os.path.join(folder, file_name))
+        if not file_name.endswith(".json") or os.path.abspath(path) == aggregate_file:
+            continue
+        used_splits = set()
+        for entry in load_runs(path):
+            used_splits.update(entry.get("splits") or [])
+        overlap = sorted(used_splits & requested)
+        if overlap:
+            conflicts.append(
+                {
+                    "path": path,
+                    "file_name": file_name,
+                    "used_splits": sorted(used_splits),
+                    "overlapping_splits": overlap,
+                }
+            )
+
+    return conflicts
 
 
 def load_runs(runs_file):
@@ -46,6 +204,7 @@ def load_runs(runs_file):
 
 
 def save_runs(runs_file, runs):
-    """Save experiment runs to a JSON file."""
+    """Save experiment runs to a JSON file, creating its folders when missing."""
+    os.makedirs(os.path.dirname(os.path.abspath(runs_file)), exist_ok=True)
     with open(runs_file, "w", encoding="utf-8") as f:
         json.dump(runs, f, indent=2, default=str)

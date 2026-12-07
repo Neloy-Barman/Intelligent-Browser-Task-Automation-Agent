@@ -1,0 +1,98 @@
+[
+  {
+    "experiment_name": "Information Retrieval (split7, split8)",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": [
+      "split7",
+      "split8"
+    ],
+    "time_taken": "41 minutes 37 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoxOA==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 12,
+          "incorrect": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg0",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgz",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgy",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgx",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgw",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc5",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc4",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc3",
+              "error": "missing agent output: agent_output"
+            }
+          ]
+        }
+      },
+      {
+        "conciseness": {
+          "verbose": 12,
+          "concise": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg0",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgz",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgy",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgx",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjgw",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc5",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc4",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjc3",
+              "error": "missing agent output: output"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

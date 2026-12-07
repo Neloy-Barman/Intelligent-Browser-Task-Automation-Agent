@@ -299,3 +299,217 @@ Constructing that decision model fails before any evaluation can run.
 - `py_compile` passes for all evaluator modules.
 - No evaluator module redefines `get_evaluator_config()` or `judge_row()`.
 - All Python lines in the evaluator modules stay within 88 characters.
+
+## Experiments: every experiment name appended into one runs JSON
+
+### Issue
+All information retrieval experiments were saved into a single file,
+`evals/results/Information_Retrieval_runs.json`. Running the experiment again with
+a different split selection, or with the `"Conciseness Added"` suffix, appended the
+new result next to the old ones, so one JSON held unrelated experiments and there
+was no way to tell which file belonged to which run.
+
+### Cause
+`evals/experiments/runners/information_retrieval_exp.py` built the runs path at
+module import time from the dataset name only:
+
+    EXPERIMENT_RUNS_FILE = build_runs_file_path(DATASET_B_NAME)
+
+`build_runs_file_path()` also only used the dataset name, so every experiment name
+resolved to the same `Information_Retrieval_runs.json` path regardless of splits or
+suffix.
+
+### Fix
+- `build_runs_file_path()` in `evals/experiments/utils.py` now takes an experiment
+  name and returns `evals/results/<experiment_name>_runs.json` with spaces replaced
+  by underscores.
+- `information_retrieval_exp.py` no longer builds the path at import time. `main()`
+  builds it with `build_runs_file_path(experiment_name)` after the split label and
+  the `"Conciseness Added"` suffix are applied, then uses it for `load_runs()` and
+  `save_runs()`.
+- Re-running the same experiment name still appends to the same file, preserving
+  per-attempt history.
+- The existing `Information_Retrieval_runs.json` was left untouched as legacy data,
+  and the evaluator/visualizer runners were intentionally left pointing at it for
+  now.
+
+### Verification
+- `py_compile` passes for `evals/experiments/utils.py` and
+  `evals/experiments/runners/information_retrieval_exp.py`.
+- Paths generated for sample names:
+  - `Information Retrieval (split1, split2, split3)` ->
+    `Information_Retrieval_(split1,_split2,_split3)_runs.json`
+  - `Information Retrieval (split4, split5)` ->
+    `Information_Retrieval_(split4,_split5)_runs.json`
+  - `Information Retrieval (split1, split2, split3) - Conciseness Added` ->
+    `Information_Retrieval_(split1,_split2,_split3)_-_Conciseness_Added_runs.json`
+- `information_retrieval_exp` no longer exposes `EXPERIMENT_RUNS_FILE`.
+
+### Migration of existing data
+- Split the existing `evals/results/Information_Retrieval_runs.json` (12 entries)
+  into per-experiment files using `build_runs_file_path()` and `save_runs()`, with
+  no experiment re-run: five single-entry files for the split runs plus two files
+  for the `- Conciseness Added` runs (5 entries and 2 entries).
+- Verified that all 12 entries compare equal to the originals and that every file
+  contains only entries whose `experiment_name` matches its filename.
+- Kept the combined JSON as the aggregate source for the existing
+  `docs/EVALUATION_REPORT.md` chart (100 samples across five runs), because
+  `visualize_runs()` reads a single file and the per-experiment files now hold one
+  run each.
+
+## Experiments: runs congested in one flat results folder
+
+### Issue
+After splitting the runs JSON per experiment name, every chunk file still landed
+directly in `evals/results/`. With multiple split chunks and experiment variants the
+folder became hard to read, and there was no grouping by dataset or by experiment
+variant.
+
+### Cause
+`build_runs_file_path()` produced a flat path, `evals/results/<experiment_name>_runs.json`,
+with no dataset or variant folder.
+
+### Fix
+- New layout: `evals/results/<dataset>/<experiment group>/(<split label>)_runs.json`.
+- Added `build_split_label()` (returns `"split1, split2"`, or `COMPLETE_DATA_LABEL`
+  when no splits are given) and `build_experiment_group_name()` (dataset name plus
+  suffix) to `evals/experiments/utils.py`.
+- `build_experiment_name()` now takes an optional `suffix`, and the information
+  retrieval runner passes `EXPERIMENT_SUFFIX = " - Conciseness Added"` instead of
+  concatenating the string inline.
+- Moved the existing files without re-running any experiment:
+  - `(split1)_runs.json`, `(split2,_split3)_runs.json`,
+    `(split4,_split5,_split6)_runs.json`, `(split7,_split8)_runs.json`,
+    `(split9,_split10)_runs.json` and `Information_Retrieval_runs.json` into
+    `evals/results/Information Retrieval/Information Retrieval/`
+  - `(split1)_runs.json` and `(split1,_split2)_runs.json` into
+    `evals/results/Information Retrieval/Information Retrieval - Conciseness Added/`
+- Moved `information_retrieval_bar_chart.png` next to the aggregate JSON in the
+  variant's `visualizations` folder.
+- Updated the evaluator runner, the visualizer runner and the
+  `docs/EVALUATION_REPORT.md` image path to the new locations.
+
+### Verification
+- `py_compile` passes for the utilities, the experiment runner and both readers.
+- Resolved paths for the existing chunks all exist with the expected entry counts
+  (1 each for the five plain chunks, 5 and 2 for the conciseness chunks), and the
+  aggregate still loads 12 entries.
+- `python evals/visualizations/runners/information_retrieval_vis.py` reads the moved
+  aggregate and writes the chart to
+  `evals/results/Information Retrieval/Information Retrieval/visualizations/`.
+
+### Naming refinement
+- Chunk files still ended with `_runs` and carried parentheses and commas, and folder
+  names still contained spaces and a hyphen.
+- Added `slugify_name()` to `evals/experiments/utils.py`; `build_runs_file_path()`
+  now slugifies the dataset, the experiment group and the split label, so every path
+  part uses only letters, digits and underscores.
+- Renamed folders: `Information Retrieval` -> `Information_Retrieval`,
+  `Information Retrieval - Conciseness Added` -> `Information_Retrieval_Conciseness_Added`.
+- Renamed chunk files: `(split1)_runs.json` -> `split1.json`,
+  `(split2,_split3)_runs.json` -> `split2_split3.json`,
+  `(split4,_split5,_split6)_runs.json` -> `split4_split5_split6.json`,
+  `(split7,_split8)_runs.json` -> `split7_split8.json`,
+  `(split9,_split10)_runs.json` -> `split9_split10.json`,
+  plus `split1.json` and `split1_split2.json` in the conciseness folder.
+- Renamed the aggregate: `Information_Retrieval_runs.json` -> `Information_Retrieval.json`.
+- Updated the evaluator runner, the visualizer runner, the report image path,
+  `evals/README.md` and `docs/EVALUATION_TABLE_DRAFT.md` to the new names.
+
+### Verification
+- All seven chunk paths resolve with the expected entry counts (1 each for the five
+  plain chunks, 5 and 2 for the conciseness chunks) and the aggregate loads 12 entries.
+- `python evals/visualizations/runners/information_retrieval_vis.py` regenerates the
+  chart at `evals/results/Information_Retrieval/Information_Retrieval/visualizations/`.
+
+### Re-running an already used split
+- Running the experiment again with a split that already has results in the same
+  experiment variant silently mixed old and new data and corrupted the aggregate.
+- Added `build_results_root()`, `build_experiment_group_dir()` and
+  `build_aggregate_runs_file_path()` to `evals/experiments/utils.py`, plus
+  `find_split_conflicts()` which scans the variant folder, reads the `splits` field of
+  every chunk entry, skips the aggregate `<dataset>.json`, and returns the files whose
+  splits overlap the requested ones.
+- `information_retrieval_exp.py` calls the check before the experiment starts and
+  `confirm_split_overwrite()` prints every conflicting JSON's complete path with its
+  existing and overlapping splits, so the file can be opened and evaluated first.
+- The prompt offers exactly two options: `O` (`OVERWRITE_OPTION`) deletes the
+  conflicting JSON files and continues, `S` (`STOP_OPTION`) cancels before kickoff;
+  any other input is rejected with a re-prompt and `EOFError` is treated as stop.
+- Deleting a conflicting file removes every entry it holds, including splits that are
+  not being re-run; the aggregate is never touched, so partial overlaps remain the
+  user's responsibility.
+- `save_runs()` now creates missing folders with `os.makedirs(..., exist_ok=True)`,
+  otherwise the first run of a new split set failed with `FileNotFoundError`.
+
+### Verification
+- Conflict detection was checked against the existing results tree: `split1`,
+  `split3`, `split3 + split4`, and the conciseness `split1` / `split2` cases all report
+  the expected files, and the aggregate is excluded.
+- `O`, `S`, invalid input followed by `O`, and `EOFError` were exercised through a
+  stubbed `input()`.
+- A temporary results tree confirmed that folders are created automatically, the
+  conflicting chunk is deleted, and the aggregate keeps its entries.
+
+### Chart overwriting when several JSONs share a folder
+- The chart name was derived from `dataset_name`, so the aggregate and every chunk in
+  the same folder all resolved to `information_retrieval_bar_chart.png` and overwrote
+  each other.
+- `evals/visualizations/loader.py` now names the chart after the runs JSON file stem
+  through `sanitize_file_stem()` (letters, digits and underscores, case preserved), and
+  `build_output_path(runs_file)` no longer needs the experiment name.
+- The chart is still written to the `visualizations/` folder next to the JSON file, so
+  any file can be visualized from any location.
+- Verified in one temporary folder: `split1.json` -> `split1_bar_chart.png`,
+  `split2_split3.json` -> `split2_split3_bar_chart.png` and
+  `my chunk-v2.json` -> `my_chunk_v2_bar_chart.png` all coexist.
+- Regenerated the aggregate chart as `Information_Retrieval_bar_chart.png`, removed the
+  old lowercase file, and updated the report image path plus the doc references.
+- Note: a runs JSON must already contain `evaluation` data and `total_samples`, so a
+  freshly executed chunk has to be evaluated before it can be charted.
+
+
+### Chunk-wise / folder-based evaluation
+
+- The evaluation flow was still tied to the old single aggregate file
+  (`evals/results/Information_Retrieval/Information_Retrieval/Information_Retrieval.json`)
+  and hardcoded evaluators, so the added conciseness experiment could not be
+  evaluated without editing runner code.
+- Added `evals/evaluators/utils.py`: `resolve_runs_files()` (folder / file /
+  list source) and `is_aggregate_runs_file()` (skips `<dataset>.json` inside a
+  folder).
+- Added `evals/evaluators/evaluator.py`: `evaluate_runs(runs_source,
+  evaluator_names, count=None)` walks the resolved files and evaluates each of
+  them, reusing `evaluate_experiments()`.
+- `load_experiment_entries()` now accepts `count=None` (evaluate every entry).
+- Evaluation runners now mirror the results tree: `evals/evaluators/runners/
+  Information_Retrieval/Information_Retrieval/information_retrieval_eval.py`
+  (correctness over the `Information_Retrieval` chunks) and
+  `evals/evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/information_retrieval_conciseness_eval.py`
+  (the three code-based `conciseness_tool_*` evaluators over the
+  `Information_Retrieval_Conciseness_Added` chunks).
+
+### Verification
+
+- Folder source resolves to the five plain chunks for
+  `Information_Retrieval` and the `split1_split2.json` chunk for the conciseness
+  folder; the aggregate is skipped; a missing path raises `FileNotFoundError`.
+- `evaluate_runs()` over a temporary two-file folder evaluated both files with
+  the three tool evaluators and wrote the `evaluation` blocks back correctly;
+  `count=1` evaluated one entry per file.
+
+### Visualization source and saved charts
+
+- The visualization now follows the same source pattern as the evaluation:
+  `visualize_runs(runs_source)` resolves a folder / file / list source via the
+  shared `resolve_runs_files()`, and returns one output path per evaluated JSON.
+- Visualization runners moved into mirrored folders:
+  `evals/visualizations/runners/Information_Retrieval/Information_Retrieval/`
+  (`information_retrieval_vis.py`) and
+  `evals/visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/`
+  (`information_retrieval_conciseness_vis.py`), both accepting a folder or a list
+  of JSON paths.
+- Each chart is written to the evaluated JSON's own `visualizations/` folder as
+  `<runs file stem>_bar_chart.png` (folder source + per-file naming => one chart
+  per chunk, no overwriting), then the folder source or list is expanded again
+  for the next run.

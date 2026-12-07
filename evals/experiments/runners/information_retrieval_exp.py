@@ -22,10 +22,14 @@ from config.eval_config import (
     DATASET_B_INPUT_KEY,
     DATASET_B_NAME,
 )
+from custom_tools.make_content_concise import make_content_concise
 from evals.experiments.runner import ExperimentRunner
 from evals.experiments.utils import (
+    build_experiment_group_name,
     build_experiment_name,
     build_runs_file_path,
+    build_split_label,
+    find_split_conflicts,
     format_time_taken,
     load_runs,
     prepare_splits,
@@ -35,10 +39,19 @@ from evals.experiments.utils import (
 # Single crew instance reused for all examples
 _browser_crew = BrowserAutomationCrew()
 
-EXPERIMENT_RUNS_FILE = build_runs_file_path(DATASET_B_NAME)
-
 # Run tracking
 _failed_count = 0
+
+# Name of the conciseness tool, taken from the tool object itself so the check
+# always matches the name the agent actually receives.
+CONCISENESS_TOOL_NAME = make_content_concise.name
+
+# Suffix marking experiments that include the conciseness step.
+EXPERIMENT_SUFFIX = " - Conciseness Added"
+
+# Options offered when a requested split already has results.
+OVERWRITE_OPTION = "O"
+STOP_OPTION = "S"
 
 
 def _extract_tool_calls(result):
@@ -71,6 +84,96 @@ def _extract_tool_calls(result):
     return tool_calls_list
 
 
+def summarize_conciseness_tool_calls(tool_calls):
+    """
+    Summarize where the conciseness tool appears in a tool-call sequence.
+
+    Args:
+        tool_calls: Tool-call entries produced by `_extract_tool_calls()`.
+
+    Returns:
+        A dict with `called` (whether the tool ran at all), `call_count` (how
+        many times it ran) and `is_last` (whether the final tool call is the
+        conciseness tool).
+    """
+    matching_calls = [
+        call for call in tool_calls if call.get("tool_name") == CONCISENESS_TOOL_NAME
+    ]
+    return {
+        "called": bool(matching_calls),
+        "call_count": len(matching_calls),
+        "is_last": bool(matching_calls)
+        and tool_calls[-1].get("tool_name") == CONCISENESS_TOOL_NAME,
+    }
+
+
+def confirm_split_overwrite(conflicts):
+    """
+    Report runs that already used a requested split and ask what to do.
+
+    Args:
+        conflicts: Conflict dicts returned by `find_split_conflicts()`.
+
+    Returns:
+        True when the user chooses to overwrite, False when they choose to stop.
+    """
+    print("=" * 60)
+    print("SPLIT CONFLICT DETECTED")
+    print("=" * 60)
+    print("These runs already used a split from the current selection:")
+    for conflict in conflicts:
+        print(f"  {conflict['path']}")
+        print(f"    existing splits : {', '.join(conflict['used_splits'])}")
+        print(f"    overlapping     : {', '.join(conflict['overlapping_splits'])}")
+
+    print()
+    print(
+        f"  {OVERWRITE_OPTION} - Overwrite: delete the conflicting JSON files "
+        "and continue"
+    )
+    print(f"  {STOP_OPTION} - Stop: cancel the run and change the split values")
+
+    while True:
+        try:
+            answer = input(f"Choose {OVERWRITE_OPTION} or {STOP_OPTION}: ")
+        except EOFError:
+            return False
+
+        choice = answer.strip().upper()
+        if choice == OVERWRITE_OPTION:
+            return True
+        if choice == STOP_OPTION:
+            return False
+
+        print(f"Invalid choice. Type {OVERWRITE_OPTION} or {STOP_OPTION}.")
+
+
+# Previous task implementation, kept for reference and easy revert.
+# It returned only the agent output, the tool-call sequence and the token usage.
+# To revert, comment out the new `task()` below and uncomment this one.
+#
+# def task(example):
+#     """Run the browser automation crew for a single dataset example."""
+#     global _failed_count
+#     question = example.input[DATASET_B_INPUT_KEY]
+#     try:
+#         result = _browser_crew.run(question)
+#         token_usage = getattr(result, "token_usage", None)
+#         return {
+#             "agent_output": str(result),
+#             "tool_calls_sequence": _extract_tool_calls(result),
+#             "token_usage": token_usage,
+#         }
+#     except Exception as e:
+#         _failed_count += 1
+#         print(f"Sample failed: {e}")
+#         return {
+#             "agent_output": f"FAILED: {e}",
+#             "tool_calls_sequence": [],
+#             "token_usage": None,
+#         }
+
+
 def task(example):
     """Run the browser automation crew for a single dataset example."""
     global _failed_count
@@ -78,10 +181,12 @@ def task(example):
     try:
         result = _browser_crew.run(question)
         token_usage = getattr(result, "token_usage", None)
+        tool_calls = _extract_tool_calls(result)
         return {
             "agent_output": str(result),
-            "tool_calls_sequence": _extract_tool_calls(result),
+            "tool_calls_sequence": tool_calls,
             "token_usage": token_usage,
+            "conciseness_tool": summarize_conciseness_tool_calls(tool_calls),
         }
     except Exception as e:
         _failed_count += 1
@@ -90,24 +195,46 @@ def task(example):
             "agent_output": f"FAILED: {e}",
             "tool_calls_sequence": [],
             "token_usage": None,
+            "conciseness_tool": summarize_conciseness_tool_calls([]),
         }
 
 
 def main():
     splits = [
-        # 1,
-        # 2,
+        1,
+        2,
         # 3,
         # 4,
         # 5,
         # 6,
         # 7,
         # 8,
-        9,
-        10,
+        # 9,
+        # 10,
     ]
     splits = prepare_splits(splits)
-    experiment_name = build_experiment_name(DATASET_B_NAME, splits)
+    split_label = build_split_label(splits)
+    experiment_group = build_experiment_group_name(DATASET_B_NAME, EXPERIMENT_SUFFIX)
+    experiment_name = build_experiment_name(DATASET_B_NAME, splits, EXPERIMENT_SUFFIX)
+    # Each chunk gets its own runs file inside
+    # evals/results/<dataset>/<experiment group>/, so different split sets are
+    # never mixed into the same JSON.
+    runs_file = build_runs_file_path(DATASET_B_NAME, experiment_group, split_label)
+
+    # Refuse to run splits that were already used in this experiment variant
+    # unless the user explicitly confirms deleting the previous results.
+    conflicts = find_split_conflicts(DATASET_B_NAME, experiment_group, splits)
+    if conflicts:
+        if not confirm_split_overwrite(conflicts):
+            print("Stopped. Change the split values and run again.")
+            try:
+                _browser_crew.close()
+            except Exception as error:
+                print(f"Cleanup warning: {error}")
+            sys.exit(1)
+        for conflict in conflicts:
+            os.remove(conflict["path"])
+            print(f"Deleted {conflict['path']}")
 
     print("=" * 60)
     print("EXPERIMENT STARTED")
@@ -161,10 +288,10 @@ def main():
         "dataset_name": DATASET_B_NAME,
     }
 
-    runs = load_runs(EXPERIMENT_RUNS_FILE)
+    runs = load_runs(runs_file)
     runs.append(entry)
-    save_runs(EXPERIMENT_RUNS_FILE, runs)
-    print(f"Saved run metadata to {EXPERIMENT_RUNS_FILE}")
+    save_runs(runs_file, runs)
+    print(f"Saved run metadata to {runs_file}")
 
 
 if __name__ == "__main__":
