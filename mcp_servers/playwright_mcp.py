@@ -17,6 +17,7 @@ from config.playwright_config import (
     PLAYWRIGHT_TIMEOUT_NAVIGATION,
     PLAYWRIGHT_TIMEOUT_SETTLE,
     PLAYWRIGHT_MCP_OUTPUT_DIR,
+    PLAYWRIGHT_MCP_ISOLATED
 )
 from mcp import StdioServerParameters
 
@@ -59,6 +60,8 @@ def build_playwright_env() -> dict[str, str]:
         env["PLAYWRIGHT_MCP_TIMEOUT_SETTLE"] = str(PLAYWRIGHT_TIMEOUT_SETTLE)
     if PLAYWRIGHT_CODEGEN:
         env["PLAYWRIGHT_MCP_CODEGEN"] = str(PLAYWRIGHT_CODEGEN)
+    if PLAYWRIGHT_MCP_ISOLATED:
+        env["PLAYWRIGHT_MCP_ISOLATED"] = "true"
     return env
 
 

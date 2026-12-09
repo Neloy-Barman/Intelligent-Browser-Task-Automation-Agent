@@ -1,9 +1,13 @@
 import shutil
 from crewai_tools import FileReadTool, MCPServerAdapter
 from crewai import Agent, Task, Crew, Process
-from custom_tools.make_content_concise import make_content_concise
 from custom_tools.prompt_user_input import prompt_user_input
 from mcp_servers.playwright_mcp import playwright_mcp_server_params
+
+from agents.browser_automation_agent import browser_automation_agent
+from agents.content_conciseness_agent import content_conciseness_agent
+from tasks.browser_automation_task import browser_automation_task
+from tasks.content_conciseness_task import content_conciseness_task
 
 from config.base_config import BASE_DIR
 from config.agents.browser_automation_agent import (
@@ -30,42 +34,48 @@ class BrowserAutomationCrew:
         )
         self._closed = False
 
-        self.external_tools = [
-            FileReadTool(
-                base_dir=BASE_DIR,
-            ),
-            prompt_user_input,
-            make_content_concise,
-        ]
+        # Browser automation agent and task are imported from their modules
+        # instead of being re-declared here.
 
-        self.tools = self.mcp_server_adapter.tools + self.external_tools
+        # self.browser_agent_tools = self.mcp_server_adapter.tools + [
+        #     FileReadTool(
+        #         base_dir=BASE_DIR,
+        #     ),
+        #     prompt_user_input,
+        # ]
 
-        self.agent = Agent(
-            role=BROWSER_AGENT_ROLE,
-            goal=BROWSER_AGENT_GOAL,
-            backstory=BROWSER_AGENT_BACKSTORY,
-            llm=llm,
-            tools=self.tools,
-            verbose=True,
-        )
+        # self.browser_agent = Agent(
+        #     role=BROWSER_AGENT_ROLE,
+        #     goal=BROWSER_AGENT_GOAL,
+        #     backstory=BROWSER_AGENT_BACKSTORY,
+        #     llm=llm,
+        #     tools=self.browser_agent_tools,
+        #     verbose=True,
+        # )
 
-        self.task = Task(
-            description="""
-Task Description: {user_task}
+        # self.browser_task = Task(
+        #     description="""
+        # Task Description: {user_task}
 
-You have to follow the instructions and rules embedded. 
-Finally prepare the answser and respond back to the user.
-""",
-            expected_output="""
-The result requested by the user, stated clearly and in a well-formatted way.
-""",
-            agent=self.agent,
-            verbose=True,
-        )
+        # You have to follow the instructions and rules embedded. 
+        # Finally prepare the answser and respond back to the user.
+        # """,
+        #     expected_output="""
+        # The result requested by the user, stated clearly and in a well-formatted way.
+        # """,
+        #     agent=self.browser_agent,
+        #     verbose=True,
+        # )
+
+        self.browser_agent = browser_automation_agent
+        self.browser_task = browser_automation_task
+
+        self.content_conciseness_agent = content_conciseness_agent
+        self.content_conciseness_task = content_conciseness_task
 
         self.crew = Crew(
-            agents=[self.agent],
-            tasks=[self.task],
+            agents=[self.browser_agent, self.content_conciseness_agent],
+            tasks=[self.browser_task, self.content_conciseness_task],
             process=Process.sequential,
             verbose=True,
             after_kickoff_callbacks=[

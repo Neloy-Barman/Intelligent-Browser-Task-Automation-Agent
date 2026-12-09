@@ -16,3 +16,5 @@ PLAYWRIGHT_MCP_OUTPUT_DIR = BASE_DIR / "playwright-mcp"
 
 # Tools to exclude from the Playwright MCP server (blocked take precedence).
 PLAYWRIGHT_BLOCKED_TOOLS = ["browser_run_code_unsafe"]
+
+PLAYWRIGHT_MCP_ISOLATED = False

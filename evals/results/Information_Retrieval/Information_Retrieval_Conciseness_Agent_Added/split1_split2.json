@@ -1,0 +1,34 @@
+[
+  {
+    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Agent Added",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split1", "split2"],
+    "time_taken": "37 minutes 53 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyOA==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 19,
+          "incorrect": 1,
+          "errors": []
+        }
+      },
+      {
+        "conciseness": {
+          "concise": 19,
+          "verbose": 0,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjEw",
+              "error": "Request timed out."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

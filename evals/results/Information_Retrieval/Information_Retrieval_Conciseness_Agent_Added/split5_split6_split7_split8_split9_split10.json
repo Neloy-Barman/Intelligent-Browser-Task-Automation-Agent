@@ -1,0 +1,47 @@
+[
+  {
+    "experiment_name": "Information Retrieval (split5, split6, split7, split8, split9, split10) - Conciseness Agent Added",
+    "total_samples": 60,
+    "failed_samples": 0,
+    "splits": ["split5", "split6", "split7", "split8", "split9", "split10"],
+    "time_taken": "107 minutes 44 seconds",
+    "experiment_id": "RXhwZXJpbWVudDozMw==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "correctness": {
+          "correct": 51,
+          "incorrect": 7,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg2",
+              "error": "missing agent output: agent_output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg1",
+              "error": "missing agent output: agent_output"
+            }
+          ]
+        }
+      },
+      {
+        "conciseness": {
+          "concise": 57,
+          "verbose": 1,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg2",
+              "error": "missing agent output: output"
+            },
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6Mjg1",
+              "error": "missing agent output: output"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

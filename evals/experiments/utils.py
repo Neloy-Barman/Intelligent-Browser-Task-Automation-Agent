@@ -7,6 +7,10 @@ from pathlib import Path
 
 COMPLETE_DATA_LABEL = "Complete Data"
 
+# Options offered when a requested split already has results.
+OVERWRITE_OPTION = "O"
+STOP_OPTION = "S"
+
 
 def slugify_name(value: str) -> str:
     """Convert a name into an underscore-separated file/folder-safe slug."""
@@ -61,6 +65,36 @@ def resolve_runs_files(runs_source) -> list:
             seen.add(resolved)
             unique.append(item)
     return unique
+
+
+def extract_tool_calls(result):
+    """Extract tool calls (with sequence numbers) from a crew run result."""
+    tool_calls_list = []
+    try:
+        tasks_output = getattr(result, "tasks_output", None) or []
+        if not tasks_output:
+            return tool_calls_list
+        messages = getattr(tasks_output[0], "messages", None) or []
+        results_map = {
+            m.get("tool_call_id"): m for m in messages if "tool_call_id" in m
+        }
+        seq = 0
+        for msg in messages:
+            if "tool_calls" in msg and msg["tool_calls"]:
+                seq += 1
+                for tc in msg["tool_calls"]:
+                    res_msg = results_map.get(tc.get("id"), {}) or {}
+                    tool_calls_list.append(
+                        {
+                            "sequence": seq,
+                            "tool_name": tc.get("function", {}).get("name"),
+                            "arguments": tc.get("function", {}).get("arguments"),
+                            "content": res_msg.get("content", ""),
+                        }
+                    )
+    except Exception as e:
+        print(f"Error extracting tool calls: {e}")
+    return tool_calls_list
 
 
 def prepare_splits(split_numbers) -> list:
@@ -188,6 +222,47 @@ def find_split_conflicts(
             )
 
     return conflicts
+
+
+def confirm_split_overwrite(conflicts):
+    """
+    Report runs that already used a requested split and ask what to do.
+
+    Args:
+        conflicts: Conflict dicts returned by `find_split_conflicts()`.
+
+    Returns:
+        True when the user chooses to overwrite, False when they choose to stop.
+    """
+    print("=" * 60)
+    print("SPLIT CONFLICT DETECTED")
+    print("=" * 60)
+    print("These runs already used a split from the current selection:")
+    for conflict in conflicts:
+        print(f"  {conflict['path']}")
+        print(f"    existing splits : {', '.join(conflict['used_splits'])}")
+        print(f"    overlapping     : {', '.join(conflict['overlapping_splits'])}")
+
+    print()
+    print(
+        f"  {OVERWRITE_OPTION} - Overwrite: delete the conflicting JSON files "
+        "and continue"
+    )
+    print(f"  {STOP_OPTION} - Stop: cancel the run and change the split values")
+
+    while True:
+        try:
+            answer = input(f"Choose {OVERWRITE_OPTION} or {STOP_OPTION}: ")
+        except EOFError:
+            return False
+
+        choice = answer.strip().upper()
+        if choice == OVERWRITE_OPTION:
+            return True
+        if choice == STOP_OPTION:
+            return False
+
+        print(f"Invalid choice. Type {OVERWRITE_OPTION} or {STOP_OPTION}.")
 
 
 def load_runs(runs_file):

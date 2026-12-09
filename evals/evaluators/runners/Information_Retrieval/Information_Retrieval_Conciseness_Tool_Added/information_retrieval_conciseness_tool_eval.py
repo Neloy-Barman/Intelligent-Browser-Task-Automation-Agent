@@ -1,4 +1,4 @@
-# Run command: python evals/evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/information_retrieval_conciseness_eval.py
+# Run command: python evals/evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/information_retrieval_conciseness_tool_eval.py
 
 import os
 import sys
@@ -27,19 +27,19 @@ RUNS_PATH = str(
     / "evals"
     / "results"
     / "Information_Retrieval"
-    / "Information_Retrieval_Conciseness_Added"
+    / "Information_Retrieval_Conciseness_Tool_Added"
 )
 
 # To evaluate specific chunk files instead of the whole experiment folder, pass
 # a list of paths:
-# RUNS_PATH = [
-#     BASE_DIR
-#     / "evals"
-#     / "results"
-#     / "Information_Retrieval"
-#     / "Information_Retrieval_Conciseness_Added"
-#     / "split1_split2.json",
-# ]
+RUNS_PATH = [
+    BASE_DIR
+    / "evals"
+    / "results"
+    / "Information_Retrieval"
+    / "Information_Retrieval_Conciseness_Tool_Added"
+    / "split3_split4.json",
+]
 
 EVALUATOR_NAMES = [
     "conciseness_tool_called",

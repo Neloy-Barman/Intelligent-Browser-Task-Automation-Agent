@@ -12,7 +12,7 @@ from config.playwright_config import PLAYWRIGHT_MCP_OUTPUT_DIR
 
 def main():
     # # Direct task input (edit this value as needed)
-    # user_task = "Visit https://qa-playground-automation-testing.onrender.com/ and provide the names of all available products."
+    user_task = "Visit https://qa-playground-automation-testing.onrender.com/ and provide the names of all available products."
 
     # user_task = "Visit https://qa-playground-automation-testing.onrender/ and provide the names of all available products."
 
@@ -20,7 +20,7 @@ def main():
 
     # user_task = "Visit https://qa-playground-automation-testing.onrender.com/ and tell me what this website is about."
 
-    user_task = "Provide me with all the book names from qa-playground-automation-testing.onrender.com"
+    # user_task = "Provide me with all the book names from qa-playground-automation-testing.onrender.com"
 
     # user_task = (
     #     "What products are out-of-stock qa-playground-automation-testing.onrender.com"

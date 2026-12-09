@@ -139,12 +139,35 @@ on the browser automation agent.
 - Labels are sorted alphabetically. The first label uses the solid hue, the next
   labels get progressively darker shades, and `Errors` always uses a light shade.
   This keeps the chart deterministic without hard-coding evaluator names.
+- X-axis labels are measured with `TextPath`; any label wider than its tick slot
+  is split onto two balanced lines (at a space when possible, otherwise at the
+  best character position), so neighbouring labels do not overlap.
+- The figure is `11 x 7.2` inches with the axes bottom at `0.20`, and the group
+  heading underline/title sit at `-0.175` / `-0.21` axes units, leaving separate
+  room for wrapped labels, headings and bars.
 - The chart is rendered with matplotlib primitives (rounded card, grouped bars,
-  group headings, legend and percentage tiles) and saved to
-  `<runs file folder>/visualizations/<runs file stem>_bar_chart.png`.
-- `evals/visualizations/visualizer.py` exposes `visualize_runs(runs_file)`;
-  per-experiment runners live under `evals/visualizations/runners/` and pass
-  only the JSON path.
+  group headings, percentage tiles).
+- The legend sits above the plot, left aligned, horizontal, with up to four
+  entries per row and no legend title, so the plot area stays clear and the bars
+  are taller (y-axis headroom `total * 1.18`).
+- `evals/visualizations/visualizer.py` exposes `visualize_runs(runs_source,
+  label_names=None)` and returns one chart: a single JSON file is saved to
+  `<file folder>/visualizations/<file stem>_bar_chart.png`, while a folder or two
+  or more JSON files are combined into one collective chart saved to
+  `<folder>/visualizations/<folder name>_bar_chart.png`.
+- Chart names can be customized through the optional `label_names` dictionary:
+  level labels via a flat `{stored_label: display_label}` or nested
+  `{evaluator_name: {stored_label: display_label}}` mapping, evaluator/group
+  names via the reserved `"evaluator_names": {evaluator_name: display_name}`
+  entry, the level shown in each top percentage tile via the reserved
+  `"tile_labels": {evaluator_name: stored_label}` entry, and the top-left
+  header via the reserved `"header": {"title": ..., "subtitle": ...}` entry
+  (both lines accept `{experiment}` and `{total}` placeholders). Unmapped names
+  fall back to the previous prettified labels, the default header, and the first
+  sorted tile label.
+- Per-experiment runners live under `evals/visualizations/runners/` and pass the
+  folder or a list of JSON paths; the Conciseness Tool Added runner carries a
+  dummy `LABEL_NAMES` dictionary.
 
 ### Evaluation Report
 

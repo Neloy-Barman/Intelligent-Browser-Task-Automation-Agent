@@ -10,8 +10,10 @@ from prompts.runners.browser_automation_ag_prompt import (
 
 # Set to False to read the prompt from
 # prompts/runners/browser_automation_ag_prompt.py instead of Phoenix.
-USE_PHOENIX_PROMPT = False
-PROMPT_VERSION = "latest"
+USE_PHOENIX_PROMPT = True
+# PROMPT_VERSION = "latest"
+PROMPT_VERSION = "UHJvbXB0VmVyc2lvbjoxMA=="
+
 
 if USE_PHOENIX_PROMPT:
     try:

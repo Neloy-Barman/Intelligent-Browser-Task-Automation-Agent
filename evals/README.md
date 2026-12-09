@@ -13,13 +13,48 @@ This folder runs LLM-as-Judge evaluations over completed Phoenix experiments.
 | `evaluators/evaluator.py`                                | Reusable evaluation orchestrator: `get_evaluator_config()`, `judge_row()`, `evaluate_experiment()`, `evaluate_experiments()` and `evaluate_runs()`. Reuses existing Phoenix evaluations, judges missing runs, logs new scores, and updates the JSON after every experiment. |
 | `evaluators/runners/`                                    | Per-task evaluation runner scripts.                                                                                                                            |
 | `evaluators/runners/Information_Retrieval/Information_Retrieval/information_retrieval_eval.py` | Runner for the Information Retrieval experiment: evaluates the chunks of the `Information_Retrieval` experiment folder (`evals/results/Information_Retrieval/Information_Retrieval`, every chunk JSON, aggregate skipped) with the `correctness` judge, or a given list of JSON paths. |
-| `evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/information_retrieval_conciseness_eval.py` | Runner for the conciseness experiment: evaluates the `conciseness_tool_*` code-based evaluators over the `Information_Retrieval_Conciseness_Added` experiment folder (`evals/results/Information_Retrieval/Information_Retrieval_Conciseness_Added`, every chunk JSON, aggregate skipped). |
+| `evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/information_retrieval_conciseness_tool_eval.py` | Runner for the conciseness tool experiment: evaluates the `conciseness_tool_*` code-based evaluators over the `Information_Retrieval_Conciseness_Tool_Added` experiment folder (`evals/results/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added`, every chunk JSON, aggregate skipped). |
 | `visualizations/loader.py`                               | Loads a runs source (folder/file/list), sums `total_samples` across all chunks, and aggregates every evaluator's label counts plus `errors`.                                          |
-| `visualizations/chart.py`                                | Renders the dark dashboard bar chart from the aggregated data and saves it as a PNG.                                                                            |
-| `visualizations/visualizer.py`                           | Orchestrator: `visualize_runs(runs_source)` resolves a runs source, builds the chart data for each JSON, and writes `<runs file stem>_bar_chart.png` into that JSON's `visualizations/` folder; a folder source expands to its chunk JSONs (aggregate skipped).      |
-| `visualizations/runners/Information_Retrieval/Information_Retrieval/information_retrieval_vis.py` | Runner for the Information Retrieval visualization: `visualize_runs()` over the whole `Information_Retrieval` experiment folder (all chunk JSONs, aggregate skipped) or a list of JSON paths. |
-| `visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/information_retrieval_conciseness_vis.py` | Runner for the conciseness experiment visualization: `visualize_runs()` over the `Information_Retrieval_Conciseness_Added` experiment folder (all chunk JSONs, aggregate skipped) or a list of JSON paths. |
+| `visualizations/chart.py`                                | Renders the dark dashboard bar chart from the aggregated data and saves it as a PNG; accepts an optional `label_names` mapping so evaluator names and level names can be customized (defaults to the prettified stored names). |
+| `visualizations/visualizer.py`                           | Orchestrator: `visualize_runs(runs_source, label_names=None)` resolves a runs source and returns one chart; a single JSON renders only that file, while a folder or two or more JSON files render one collective chart in `<folder>/visualizations/<folder name>_bar_chart.png`. |
+| `visualizations/runners/Information_Retrieval/Information_Retrieval/information_retrieval_vis.py` | Runner for the Information Retrieval visualization: `visualize_runs()` over the whole `Information_Retrieval` experiment folder (one collective chart across all chunk JSONs, aggregate skipped) or a list of JSON paths (one collective chart). |
+| `visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/information_retrieval_conciseness_tool_vis.py` | Runner for the conciseness tool experiment visualization: `visualize_runs()` over the `Information_Retrieval_Conciseness_Tool_Added` experiment folder (one collective chart across all chunk JSONs, aggregate skipped) or a list of JSON paths (one collective chart). |
 | `experiments/loader.py`                                  | Data loading helpers and Phoenix querying. Reads the runs JSON, fetches experiments/runs/examples from Phoenix, queries existing evaluations, builds judge input rows, and persists results back to the JSON file. |
+| `experiments/runner.py`                                  | Dynamic Phoenix experiment runner. `run()` creates a new experiment; `resume()` calls Phoenix's native `resume_experiment()` to re-run only the missing or failed samples of an existing experiment. |
+| `experiments/progress.py`                                | In-progress experiment records (`<results>/<dataset>/<experiment group>/in_progress/<split label>.json`), experiment lookup, the background experiment-ID watcher, and the `R`/`O`/`S` resume prompt. |
+| `experiments/experiment_flow.py`                         | Shared `run_experiment()` flow for the per-experiment runners: resume detection, split-conflict handling, experiment-ID tracking, the run itself and runs-metadata persistence. |
+| `experiments/recover_experiment.py`                      | Recovery tool for runs that started before progress tracking: lists dataset experiments, writes the chosen experiment's `in_progress` record and prints the runner to execute. |
+| `experiments/runners/Information_Retrieval/`             | Per-experiment Information Retrieval runners (plain, Conciseness Tool, Conciseness Agent), each defining its `task()` and delegating to `run_experiment()`. |
+
+## Resume an interrupted experiment run
+
+Each experiment chunk writes a progress record before it starts:
+
+```
+evals/results/<dataset>/<experiment group>/in_progress/<split label>.json
+```
+
+The record holds the experiment name, split list, start time, total samples and the IDs of experiments that already existed. A background watcher stores the new Phoenix experiment ID in the record as soon as Phoenix creates the experiment, so an interrupted run keeps its ID.
+
+Run the same experiment runner again and it detects the record, shows the experiment's completed/total progress, and offers:
+
+| Choice | Action |
+| --- | --- |
+| `R` | Resume the same Phoenix experiment through `client.experiments.resume_experiment(experiment_id=...)`; only missing or failed samples are run. |
+| `O` | Overwrite: delete the record and continue with the normal new-experiment flow (including the split-conflict prompt). |
+| `S` | Stop, so the split selection can be changed. |
+
+The record is removed only when the run actually finishes. After both a new run and a resume, the flow compares Phoenix's successful/failed/missing counts against the expected sample count; if anything is still missing or failed, it keeps the record, writes no runs JSON and exits with status `1`, so the same command can be rerun and resumed with `R`. A stopped run therefore never looks complete. Records under `in_progress/` are git-ignored and are not treated as completed chunks by the split-conflict check.
+
+A sample that raises an exception or returns an empty/`"None"` agent output is reported to Phoenix as a failed run, so Phoenix retries it and a later `R` re-runs it. Previously such samples were stored as successful empty runs and could not be resumed.
+
+To adopt an experiment that started before this tracking existed, run:
+
+```bash
+python evals/experiments/recover_experiment.py
+```
+
+It lists the dataset's experiments with their completed/total counts, writes the matching `in_progress` record for the chosen one, and prints the runner to execute (then choose `R`).
 
 ## What it evaluates
 
@@ -141,7 +176,7 @@ To run the code-based conciseness tool evaluators:
 from evals.evaluators.evaluator import evaluate_experiments
 
 summaries = evaluate_experiments(
-    runs_file="evals/results/Information_Retrieval/Information_Retrieval_Conciseness_Added/split1_split2.json",
+    runs_file="evals/results/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/split1_split2.json",
     count=1,
     evaluator_names=[
         "conciseness_tool_called",
@@ -224,36 +259,101 @@ The visualization reads a runs source and needs nothing else:
 python evals/visualizations/runners/Information_Retrieval/Information_Retrieval/information_retrieval_vis.py
 ```
 
-A folder can be passed (all its chunk JSONs are visualized, aggregate skipped):
+A folder produces **one collective chart** across all its chunk JSONs. A single
+JSON produces a chart for only that file. Two or more JSON files produce one
+collective chart across those files. This applies to every experiment runner.
 
 ```python
 from evals.visualizations import visualize_runs
 
-output_paths = visualize_runs(
-    "evals/results/Information_Retrieval/Information_Retrieval"
-)
-```
+# Folder: one collective chart named after the folder.
+visualize_runs("evals/results/Information_Retrieval/Information_Retrieval")
 
-Or explicit JSON files:
-
-```python
-from evals.visualizations import visualize_runs
-
-output_paths = visualize_runs(
+# Multiple files: one collective chart.
+visualize_runs(
     [
         "evals/results/Information_Retrieval/Information_Retrieval/split1.json",
         "evals/results/Information_Retrieval/Information_Retrieval/split4_split5_split6.json",
     ]
+)
+
+# One file: a chart for only that file.
+visualize_runs(
+    "evals/results/Information_Retrieval/Information_Retrieval/split1.json"
 )
 ```
 
 What it does dynamically:
 
 - Resolves the runs source into chunk JSONs (a folder expands to its direct chunk JSONs, skipping the aggregate).
-- Sums `total_samples` across every chunk in each JSON (a single object or a list).
-- Aggregates each evaluator's label counts and `errors` arrays across all chunks.
+- Combines every entry from every resolved JSON (single object or list).
+- Sums `total_samples` across all combined entries.
+- Aggregates each evaluator's label counts and `errors` arrays across all combined entries.
 - Uses `dataset_name` as the chart title, one hue per evaluator, labels sorted alphabetically (first = solid hue, next = darker), and a light bar for errors.
-- Writes the PNG to `<runs file folder>/visualizations/<runs file stem>_bar_chart.png`, so every JSON file in a folder gets its own chart (e.g. `split1.json` → `split1_bar_chart.png`).
+- Measures each x-axis label and wraps it onto two balanced lines when it would overlap its neighbour, so long names stay readable.
+- Sizes the figure and axes so wrapped labels, group headings and bars each get their own vertical space.
+- Writes one PNG:
+  - Single JSON file: `<file folder>/visualizations/<file stem>_bar_chart.png`.
+  - Folder or multiple JSON files in one folder: `<folder>/visualizations/<folder name>_bar_chart.png`.
+
+### Custom chart names
+
+Pass an optional `label_names` dictionary to rename the header, the
+evaluator/group names, the top-tile highlights and the level names. Without it,
+the defaults are used.
+
+```python
+from evals.visualizations import visualize_runs
+
+# Level names only, flat: applies to every evaluator.
+visualize_runs(runs_source, label_names={"not_called": "Not called"})
+
+# Level names per evaluator.
+visualize_runs(
+    runs_source,
+    label_names={
+        "conciseness_tool_called": {
+            "called": "Called",
+            "not_called": "Not called",
+        },
+    },
+)
+
+# Everything together: header, evaluator names, tile highlights and levels.
+visualize_runs(
+    runs_source,
+    label_names={
+        "header": {
+            "title": "Conciseness Tool Evaluation",
+            "subtitle": "{experiment} — {total} runs",
+        },
+        "evaluator_names": {
+            "conciseness_tool_called": "Tool Called",
+            "conciseness_tool_call_count": "Call Count",
+            "conciseness_tool_is_last": "Is Last",
+        },
+        "tile_labels": {
+            "conciseness_tool_called": "not_called",
+            "conciseness_tool_call_count": "called_once",
+        },
+        "conciseness_tool_called": {
+            "called": "Called",
+            "not_called": "Not called",
+        },
+    },
+)
+```
+
+Resolution order per level: nested evaluator mapping, then flat mapping, then
+the default pretty label. Evaluator names come from the reserved
+`evaluator_names` key and feed both the legend entries and the group headings.
+The reserved `tile_labels` key selects which level each top percentage tile
+highlights, by stored label or by resolved display name; without it the first
+(sorted) label is used. The reserved `header` key overrides the top-left title
+and subtitle; both accept `{experiment}` and `{total}` placeholders. The
+resolved level names are used for the x-axis ticks and the percentage tiles. A
+dummy mapping ships in
+`visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/information_retrieval_conciseness_tool_vis.py`.
 
 ## Add a new evaluator
 

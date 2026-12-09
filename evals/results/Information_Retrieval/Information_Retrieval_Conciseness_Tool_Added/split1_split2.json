@@ -1,0 +1,38 @@
+[
+  {
+    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Tool Added",
+    "total_samples": 20,
+    "failed_samples": 0,
+    "splits": ["split1", "split2"],
+    "time_taken": "48 minutes 24 seconds",
+    "experiment_id": "RXhwZXJpbWVudDoyNw==",
+    "dataset_id": "RGF0YXNldDoy",
+    "experiment_description": "100 paraphrased questions (30 easy / 40 medium / 30 hard) for testing a browser agent's information retrieval on the QA Playground storefront: product data, page content and docs.",
+    "dataset_name": "Information Retrieval",
+    "evaluation": [
+      {
+        "conciseness_tool_called": {
+          "not_called": 17,
+          "called": 3,
+          "errors": []
+        }
+      },
+      {
+        "conciseness_tool_call_count": {
+          "not_called": 17,
+          "called_once": 3,
+          "called_multiple": 0,
+          "errors": []
+        }
+      },
+      {
+        "conciseness_tool_is_last": {
+          "not_called": 17,
+          "not_last": 2,
+          "is_last": 1,
+          "errors": []
+        }
+      }
+    ]
+  }
+]

@@ -85,6 +85,38 @@ class ExperimentRunner:
 
         return experiment
 
+    def resume(
+        self,
+        experiment_id: str,
+        task: Callable,
+        evaluators: Sequence[Callable] | None = None,
+        print_summary: bool = True,
+        timeout: int = 60,
+        retries: int = 3,
+    ):
+        """Resume an incomplete experiment, running only its missing/failed runs.
+
+        Args:
+            experiment_id: Phoenix experiment ID to resume.
+            task: Callable taking a DatasetExample and returning the output.
+            evaluators: Optional list of evaluator callables for completed runs.
+            print_summary: Whether Phoenix prints its summary.
+            timeout: Per-task execution timeout in seconds.
+            retries: Number of retries per failed task.
+
+        Returns:
+            The refreshed experiment record (with run counts).
+        """
+        self.client.experiments.resume_experiment(
+            experiment_id=experiment_id,
+            task=task,
+            evaluators=evaluators if evaluators else None,
+            print_summary=print_summary,
+            timeout=timeout,
+            retries=retries,
+        )
+        return self.client.experiments.get(experiment_id=experiment_id)
+
 
 if __name__ == "__main__":
     def example_task(example):

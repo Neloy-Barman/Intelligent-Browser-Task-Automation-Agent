@@ -1,6 +1,7 @@
 # Helpers for loading and aggregating evaluation results for visualization.
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -31,6 +32,26 @@ def build_output_path(runs_file):
     runs_path = Path(runs_file).resolve()
     output_dir = runs_path.parent / "visualizations"
     return output_dir / f"{sanitize_file_stem(runs_path.stem)}_bar_chart.png"
+
+
+def build_combined_output_path(runs_files):
+    """Return the collective chart path for several runs JSON files.
+
+    Files in the same folder share one collective chart named after that folder.
+    Files from different folders use their joined stems. The chart is written to
+    the shared folder's `visualizations/` directory.
+    """
+    paths = [Path(runs_file).resolve() for runs_file in runs_files]
+    parents = {path.parent for path in paths}
+    if len(parents) == 1:
+        output_dir = next(iter(parents))
+        name = output_dir.name
+    else:
+        output_dir = Path(
+            os.path.commonpath([str(path.parent) for path in paths])
+        )
+        name = "_".join(path.stem for path in paths)
+    return output_dir / "visualizations" / f"{sanitize_file_stem(name)}_bar_chart.png"
 
 
 def get_experiment_name(entries, runs_file):
@@ -105,15 +126,27 @@ def aggregate_evaluations(entries):
     }
 
 
-def load_visualization_data(runs_file):
-    """Load a runs JSON file and return the aggregated chart data."""
-    entries = load_runs(runs_file)
+def build_visualization_data(entries, fallback):
+    """Aggregate loaded runs entries into chart data, raising when it is empty."""
     data = {
-        "experiment_name": get_experiment_name(entries, runs_file),
+        "experiment_name": get_experiment_name(entries, fallback),
         **aggregate_evaluations(entries),
     }
     if not data["evaluators"]:
-        raise ValueError(f"No evaluations found in {runs_file}.")
+        raise ValueError("No evaluations found in the given runs source.")
     if data["total_samples"] <= 0:
-        raise ValueError(f"No total samples found in {runs_file}.")
+        raise ValueError("No total samples found in the given runs source.")
     return data
+
+
+def load_visualization_data(runs_file):
+    """Load one runs JSON file and return the aggregated chart data."""
+    return build_visualization_data(load_runs(runs_file), runs_file)
+
+
+def load_combined_visualization_data(runs_files):
+    """Load several runs JSON files and aggregate them into one chart's data."""
+    entries = []
+    for runs_file in runs_files:
+        entries.extend(load_runs(runs_file))
+    return build_visualization_data(entries, runs_files[0])

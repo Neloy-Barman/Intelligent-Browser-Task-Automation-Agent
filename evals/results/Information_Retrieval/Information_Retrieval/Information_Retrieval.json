@@ -262,7 +262,7 @@
     ]
   },
   {
-    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1) - Conciseness Tool Added",
     "total_samples": 10,
     "failed_samples": 0,
     "splits": ["split1"],
@@ -273,7 +273,7 @@
     "dataset_name": "Information Retrieval"
   },
   {
-    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1) - Conciseness Tool Added",
     "total_samples": 10,
     "failed_samples": 0,
     "splits": ["split1"],
@@ -284,7 +284,7 @@
     "dataset_name": "Information Retrieval"
   },
   {
-    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1) - Conciseness Tool Added",
     "total_samples": 10,
     "failed_samples": 0,
     "splits": ["split1"],
@@ -295,7 +295,7 @@
     "dataset_name": "Information Retrieval"
   },
   {
-    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1) - Conciseness Tool Added",
     "total_samples": 10,
     "failed_samples": 0,
     "splits": ["split1"],
@@ -306,7 +306,7 @@
     "dataset_name": "Information Retrieval"
   },
   {
-    "experiment_name": "Information Retrieval (split1) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1) - Conciseness Tool Added",
     "total_samples": 10,
     "failed_samples": 0,
     "splits": ["split1"],
@@ -317,7 +317,7 @@
     "dataset_name": "Information Retrieval"
   },
   {
-    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Tool Added",
     "total_samples": 20,
     "failed_samples": 0,
     "splits": ["split1", "split2"],
@@ -328,7 +328,7 @@
     "dataset_name": "Information Retrieval"
   },
   {
-    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Added",
+    "experiment_name": "Information Retrieval (split1, split2) - Conciseness Tool Added",
     "total_samples": 20,
     "failed_samples": 0,
     "splits": ["split1", "split2"],

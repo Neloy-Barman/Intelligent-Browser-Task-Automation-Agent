@@ -305,7 +305,7 @@ Constructing that decision model fails before any evaluation can run.
 ### Issue
 All information retrieval experiments were saved into a single file,
 `evals/results/Information_Retrieval_runs.json`. Running the experiment again with
-a different split selection, or with the `"Conciseness Added"` suffix, appended the
+a different split selection, or with the `"Conciseness Tool Added"` suffix, appended the
 new result next to the old ones, so one JSON held unrelated experiments and there
 was no way to tell which file belonged to which run.
 
@@ -325,7 +325,7 @@ suffix.
   by underscores.
 - `information_retrieval_exp.py` no longer builds the path at import time. `main()`
   builds it with `build_runs_file_path(experiment_name)` after the split label and
-  the `"Conciseness Added"` suffix are applied, then uses it for `load_runs()` and
+  the `"Conciseness Tool Added"` suffix are applied, then uses it for `load_runs()` and
   `save_runs()`.
 - Re-running the same experiment name still appends to the same file, preserving
   per-attempt history.
@@ -341,15 +341,15 @@ suffix.
     `Information_Retrieval_(split1,_split2,_split3)_runs.json`
   - `Information Retrieval (split4, split5)` ->
     `Information_Retrieval_(split4,_split5)_runs.json`
-  - `Information Retrieval (split1, split2, split3) - Conciseness Added` ->
-    `Information_Retrieval_(split1,_split2,_split3)_-_Conciseness_Added_runs.json`
+  - `Information Retrieval (split1, split2, split3) - Conciseness Tool Added` ->
+    `Information_Retrieval_(split1,_split2,_split3)_-_Conciseness_Tool_Added_runs.json`
 - `information_retrieval_exp` no longer exposes `EXPERIMENT_RUNS_FILE`.
 
 ### Migration of existing data
 - Split the existing `evals/results/Information_Retrieval_runs.json` (12 entries)
   into per-experiment files using `build_runs_file_path()` and `save_runs()`, with
   no experiment re-run: five single-entry files for the split runs plus two files
-  for the `- Conciseness Added` runs (5 entries and 2 entries).
+  for the `- Conciseness Tool Added` runs (5 entries and 2 entries).
 - Verified that all 12 entries compare equal to the originals and that every file
   contains only entries whose `experiment_name` matches its filename.
 - Kept the combined JSON as the aggregate source for the existing
@@ -375,7 +375,7 @@ with no dataset or variant folder.
   when no splits are given) and `build_experiment_group_name()` (dataset name plus
   suffix) to `evals/experiments/utils.py`.
 - `build_experiment_name()` now takes an optional `suffix`, and the information
-  retrieval runner passes `EXPERIMENT_SUFFIX = " - Conciseness Added"` instead of
+  retrieval runner passes `EXPERIMENT_SUFFIX = " - Conciseness Tool Added"` instead of
   concatenating the string inline.
 - Moved the existing files without re-running any experiment:
   - `(split1)_runs.json`, `(split2,_split3)_runs.json`,
@@ -383,7 +383,7 @@ with no dataset or variant folder.
     `(split9,_split10)_runs.json` and `Information_Retrieval_runs.json` into
     `evals/results/Information Retrieval/Information Retrieval/`
   - `(split1)_runs.json` and `(split1,_split2)_runs.json` into
-    `evals/results/Information Retrieval/Information Retrieval - Conciseness Added/`
+    `evals/results/Information Retrieval/Information Retrieval - Conciseness Tool Added/`
 - Moved `information_retrieval_bar_chart.png` next to the aggregate JSON in the
   variant's `visualizations` folder.
 - Updated the evaluator runner, the visualizer runner and the
@@ -405,7 +405,7 @@ with no dataset or variant folder.
   now slugifies the dataset, the experiment group and the split label, so every path
   part uses only letters, digits and underscores.
 - Renamed folders: `Information Retrieval` -> `Information_Retrieval`,
-  `Information Retrieval - Conciseness Added` -> `Information_Retrieval_Conciseness_Added`.
+  `Information Retrieval - Conciseness Tool Added` -> `Information_Retrieval_Conciseness_Tool_Added`.
 - Renamed chunk files: `(split1)_runs.json` -> `split1.json`,
   `(split2,_split3)_runs.json` -> `split2_split3.json`,
   `(split4,_split5,_split6)_runs.json` -> `split4_split5_split6.json`,
@@ -485,9 +485,9 @@ with no dataset or variant folder.
 - Evaluation runners now mirror the results tree: `evals/evaluators/runners/
   Information_Retrieval/Information_Retrieval/information_retrieval_eval.py`
   (correctness over the `Information_Retrieval` chunks) and
-  `evals/evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/information_retrieval_conciseness_eval.py`
+  `evals/evaluators/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/information_retrieval_conciseness_tool_eval.py`
   (the three code-based `conciseness_tool_*` evaluators over the
-  `Information_Retrieval_Conciseness_Added` chunks).
+  `Information_Retrieval_Conciseness_Tool_Added` chunks).
 
 ### Verification
 
@@ -506,10 +506,385 @@ with no dataset or variant folder.
 - Visualization runners moved into mirrored folders:
   `evals/visualizations/runners/Information_Retrieval/Information_Retrieval/`
   (`information_retrieval_vis.py`) and
-  `evals/visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Added/`
-  (`information_retrieval_conciseness_vis.py`), both accepting a folder or a list
+  `evals/visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/`
+  (`information_retrieval_conciseness_tool_vis.py`), both accepting a folder or a list
   of JSON paths.
 - Each chart is written to the evaluated JSON's own `visualizations/` folder as
   `<runs file stem>_bar_chart.png` (folder source + per-file naming => one chart
   per chunk, no overwriting), then the folder source or list is expanded again
   for the next run.
+
+## Experiment naming: "Consciousness" corrected to "Conciseness"
+
+### Issue
+The experiment variant folders, runner paths and stored experiment names used the
+word `Consciousness` (`Information_Retrieval_Consciousness_Tool_Added`,
+`Information_Retrieval_Consciousness_Agent_Added`, `" - Consciousness Tool Added"`,
+`" - Consciousness Agent Added"`). This was a dictation mistake; the intended word
+is `Conciseness`.
+
+### Cause
+The experiment suffix and the folder/file names derived from it were written with
+the wrong word.
+
+### Fix
+- Renamed the experiment folders to `Information_Retrieval_Conciseness_Tool_Added`
+  and `Information_Retrieval_Conciseness_Agent_Added` under
+  `evals/evaluators/runners/`, `evals/visualizations/runners/` and
+  `evals/results/Information_Retrieval/`.
+- Updated the `RUNS_PATH` / `RUNS_SOURCE` constants and the `# Run command` headers
+  in the evaluation and visualization runners.
+- Updated `EXPERIMENT_SUFFIX` in `evals/experiments/runners/information_retrieval_exp.py`
+  to `" - Conciseness Tool Added"` (commented) and `" - Conciseness Agent Added"`
+  (active).
+- Updated the stored `experiment_name` values in the chunk and aggregate results JSONs.
+- Updated the docs and README (`docs/CODEMAP.md`, `docs/PLAN.md`,
+  `docs/PROJECT_BREAKDOWN.md`, `docs/ISSUE_AND_FIXES.md`, `evals/README.md`).
+
+### Verification
+- No folder or file name in the repository contains `Consciousness`/`consciousness`.
+- All results JSONs still parse and report the `... - Conciseness ...` experiment names.
+- The edited experiment, evaluator and visualization runners compile.
+
+## Interrupted experiment re-ran completed samples instead of resuming
+
+### Issue
+A long Information Retrieval run (splits 5-10) was interrupted with 40 of 60
+samples completed. Running the experiment command again created a brand new
+Phoenix experiment and re-ran the samples that had already finished, wasting
+time and duplicating traces.
+
+### Cause
+The runner had no persisted link between a local split chunk and the Phoenix
+experiment it created. The experiment ID was only printed after the run
+finished, and the next invocation always called Phoenix's experiment creation
+path again, which starts from zero.
+
+### Fix
+- Added `evals/experiments/progress.py` to persist an in-progress record at
+  `evals/results/<dataset>/<experiment group>/in_progress/<split label>.json`
+  with the experiment name, split list, `started_at`, total samples and the
+  IDs of experiments that already existed.
+- Added `ExperimentIdWatcher`, a background thread that polls Phoenix and stores
+  the new experiment ID in the record as soon as it appears, so an interrupted
+  run still has its ID. `known_experiment_ids` disambiguates reused experiment
+  names.
+- Added `ExperimentRunner.resume()`, which calls Phoenix's native
+  `resume_experiment(experiment_id=...)`: only the missing or failed
+  `(example, repetition)` pairs of the same experiment are re-run.
+- Added the shared `evals/experiments/experiment_flow.py` `run_experiment()`
+  flow, used by the plain, Conciseness Tool and Conciseness Agent runners. On
+  startup it offers `R` (resume), `O` (overwrite: delete the record and fall
+  through to the existing split-conflict flow) or `S` (stop).
+- Added `evals/experiments/recover_experiment.py` to adopt an experiment that
+  started before tracking existed: it lists the dataset experiments, writes the
+  matching record for the chosen one, and prints the runner to execute.
+- Ignored transient records with `evals/results/**/in_progress/` in `.gitignore`.
+
+### Verification
+- All experiment modules compile, and all three runners import the shared flow.
+- A live Phoenix probe listed 22 dataset experiments, resolved the interrupted
+  experiment `RXhwZXJpbWVudDozMw==` (40 / 60 completed, 20 missing), and the
+  `/v1/experiments/{id}/incomplete-runs` endpoint returned `200`.
+- Progress records save, load, update and clear correctly; experiment lookup by
+  name/time and by known IDs picks the right experiment when names repeat.
+- `find_split_conflicts()` ignores the `in_progress/` folder, so a resumable run
+  is not mistaken for an already-finished split.
+
+## Interrupted experiments were finalized as complete
+
+### Issue
+After an experiment was stopped partway through, the chunk runs JSON was still
+written at `evals/results/Information_Retrieval/Information_Retrieval_Conciseness_Agent_Added/split5_split6_split7_split8_split9_split10.json`
+with `failed_samples: 0`, `total_samples: 60` and a `time_taken`, and the
+`in_progress` record was removed, even though Phoenix had only completed
+`42 / 60` samples. A partial run therefore looked finished and could no longer
+be resumed.
+
+### Cause
+- Phoenix's `SyncExecutor` installs a SIGINT handler. On `Ctrl+C` it sets a
+  terminate flag and returns early instead of raising, so `runner.run()` returned
+  normally with a partially filled experiment.
+- `run_experiment()` assumed that a normal return meant success and immediately
+  called `_save_runs_entry()` and `clear_progress_record()`.
+- A crew that swallowed an LLM or browser error and returned `None` was stored
+  as a successful run with an empty `agent_output`, so Phoenix also could not
+  distinguish a real completion from a failed sample.
+
+### Fix
+- Added `_get_experiment_status()` and `_ensure_experiment_finished()` in
+  `evals/experiments/experiment_flow.py`. After a new run or a native resume,
+  the flow asks Phoenix for `successful_run_count`, `failed_run_count` and
+  `missing_run_count`.
+- The chunk runs JSON is written and the `in_progress` record is cleared **only**
+  when Phoenix reports every expected sample as successful
+  (`completed >= expected`, `failed == 0`, `missing == 0`) and no sample failed
+  locally. Otherwise the record is kept, no runs JSON is written, the crew is
+  closed and the process exits with status `1`, telling the user to run the same
+  command again and choose `R`.
+- The resume path runs the same guard, so a resume that is interrupted again
+  stays resumable.
+- Kept the empty-output/failed-sample detection: `wrapped_task()` re-raises task
+  exceptions and treats an empty/`"None"` `agent_output` as a failure, so Phoenix
+  records a failed run, retries it, and the counts stay accurate. Failed examples
+  are tracked by example ID for the runs metadata.
+- Removed the unused `build_failure_output` parameter from `run_experiment()` and
+  the Conciseness Tool runner.
+
+### Revoked workarounds
+The temporary LLM connection-error workarounds were rolled back after the real
+cause was found:
+- `config/llm_config.py` uses the original `LM_STUDIO_BASE_URL` default
+  (`http://localhost:1234/v1`) and no longer defines `LLM_MAX_RETRIES`;
+  `LLM_TIMEOUT` is back to the working-copy value `3000`.
+- `llm_providers/llm_provider.py` no longer passes `max_retries`.
+- `.env` and `.env.example` use `http://localhost:1234/v1` again.
+- Removed the `ensure_utf8_output()` helper from `evals/experiments/utils.py` and
+  its calls in `runner.py`, `experiment_flow.py` and `recover_experiment.py`.
+- No Phoenix database repair was performed.
+
+### Verification
+- All experiment modules compile, and all three runners import the shared flow.
+- `_get_experiment_status()` reports experiment `RXhwZXJpbWVudDozMw==` as
+  `42 / 60 completed, 0 failed, 18 missing, is_complete=False`.
+- Calling `_ensure_experiment_finished()` for that experiment prints the
+  incomplete status, exits with code `1`, and leaves the restored
+  `in_progress/split5_split6_split7_split8_split9_split10.json` in place.
+- A disposable end-to-end probe ran a failing task over `split1` in a temporary
+  results directory: Phoenix reported `0 / 10 completed, 10 failed, 0 missing`,
+  the flow exited with code `1`, the `in_progress` record was kept, no runs JSON
+  was written, and the probe experiment was deleted afterwards.
+- `_is_empty_output()` returns `True` for `None`, `""` and `"None"`, and `False`
+  for a real answer; `_get_example_id()` works with a Phoenix `ExampleProxy`.
+
+### Follow-up
+Two pre-existing successful runs still store an empty `agent_output` (runs
+`279` / `280`, dataset examples `285` / `286`, both in `split9`). Native resume
+will not re-run them because Phoenix counts them as successful. The completion
+guard now counts them as completed, so experiment `RXhwZXJpbWVudDozMw==` needs a
+separate decision for those two samples. No database repair is applied
+automatically.
+
+## Visualization produced one chart per JSON instead of a collective chart
+
+### Issue
+Passing the whole experiment folder (or multiple JSON files) to the visualization
+runner produced a separate bar chart for every chunk JSON, instead of one
+collective chart for the whole experiment. The user only wanted per-file charts
+when a single JSON is named explicitly.
+
+### Cause
+`evals/visualizations/visualizer.py` looped over every resolved runs JSON and
+called `draw_chart()` once per file, always writing
+`<runs file folder>/visualizations/<runs file stem>_bar_chart.png`.
+
+### Fix
+- Added `load_combined_visualization_data()` and `build_combined_output_path()`
+  in `evals/visualizations/loader.py`, plus a shared
+  `build_visualization_data()` so single-file and combined aggregation use the
+  same validation.
+- `visualize_runs()` now returns exactly one chart:
+  - A single JSON file produces a chart for only that file
+    (`<file stem>_bar_chart.png`).
+  - A folder, or a list of two or more JSON files, produces one collective chart
+    at `<folder>/visualizations/<folder name>_bar_chart.png`, aggregating every
+    entry from every resolved file (a folder source still skips the aggregate
+    `<dataset>.json`).
+- The change lives in the shared visualizer, so it applies to every experiment
+  runner (plain Information Retrieval, Conciseness Tool Added, Conciseness Agent
+  Added).
+- Regenerated the charts: the chunk-level agent charts were removed and replaced
+  with `Information_Retrieval_Conciseness_Agent_Added_bar_chart.png`; the Tool
+  and plain experiment folders now also hold one collective chart each.
+
+### Verification
+- A temporary folder with two chunk JSONs passed all checks: a single file
+  produced `a_bar_chart.png`, two files produced one `ExperimentA_bar_chart.png`,
+  the folder produced the same single collective chart, and a folder with one
+  file produced `ExperimentB_bar_chart.png`.
+- The real Conciseness Agent Added folder produced one chart over `100` test
+  cases (`88` correct / `10` incorrect / `2` errors; `95` concise / `1` verbose /
+  `4` errors).
+- All visualization and runner modules import and run without errors.
+
+## Chart legend placement and bar headroom
+
+### Issue
+The chart legend sat inside the plot at the upper right as a vertical list, with a
+bold white dataset name as its title. It occupied plot space, did not start from
+the left, and made the bars look shorter than necessary.
+
+### Fix
+- `evals/visualizations/chart.py` now draws the legend above the plot, left
+  aligned at the same x as the header.
+- Legend entries are horizontal (colour box + evaluator name) and are packed up
+  to four per row; extra evaluators wrap to following rows
+  (`MAX_LEGEND_COLUMNS = 4`, `LEGEND_ROW_HEIGHT = 0.04`).
+- The bold dataset-name legend title was removed; the dataset name still appears
+  in the subtitle.
+- The y-axis headroom was reduced from `total * 1.3` to `total * 1.18`, so bars
+  are taller while value labels still fit.
+
+### Verification
+- Regenerated all three charts; the agent chart shows a left-aligned horizontal
+  `Correctness` / `Conciseness` legend with no title.
+- A synthetic six-evaluator chart wrapped the legend as 4 entries on the first
+  row and 2 on the second, starting from the left.
+- `evals/visualizations/chart.py` compiles and all three visualization runners
+  regenerated their charts.
+
+## Chart level and evaluator names were congested and not customizable
+
+### Issue
+In the Conciseness Tool Added chart the x-axis levels (for example
+`Called` / `Not called` / `Errors` and `Called Once` / `Called Multiple`) were
+long enough to overlap each other, and the evaluator headings
+(`CONCISENESS TOOL CALLED`, `CONCISENESS TOOL CALL COUNT`,
+`CONCISENESS TOOL IS LAST`) were also longer than needed. There was no way to
+rename either without editing the renderer.
+
+### Fix
+- `evals/visualizations/chart.py` added `resolve_label()` and
+  `resolve_evaluator_name()`, both driven by an optional `label_names` mapping:
+  - flat `{stored_label: display_label}` applies a level name to every evaluator;
+  - nested `{evaluator_name: {stored_label: display_label}}` overrides a level
+    name for one evaluator (takes precedence over the flat entry);
+  - the reserved `"evaluator_names": {evaluator_name: display_name}` entry
+    renames an evaluator, feeding both the legend entries and the group headings.
+- `build_groups(data, label_names)` and `draw_tiles(fig, data, groups,
+  label_names)` use the resolved names, so ticks, tiles, legend and headings all
+  stay consistent.
+- `visualize_runs(runs_source, label_names=None)` forwards the mapping, so the
+  option works for every experiment runner and every chart mode.
+- When `label_names` is omitted or a key is missing, the previous
+  `pretty_label()` output is used, so existing charts are unchanged.
+- Added a dummy `LABEL_NAMES` dictionary to
+  `evals/visualizations/runners/Information_Retrieval/Information_Retrieval_Conciseness_Tool_Added/information_retrieval_conciseness_tool_vis.py`
+  covering the three evaluator names and their levels.
+
+### Verification
+- The Tool Added chart now shows the custom legend/headings `Tool Called`,
+  `Call Count`, `Is Last` and the custom ticks/tiles `Called`, `Not called`,
+  `0`, `1`, `2+`, `Last`, `Not last`, `Never`.
+- The Agent and plain Information Retrieval charts still render their default
+  `Correctness` / `Conciseness` names, confirming the no-dictionary fallback.
+- `chart.py`, `visualizer.py` and all three visualization runners compile, and
+  all three charts were regenerated successfully.
+
+## Chart x-axis labels overlapped and headings sat too close
+
+### Issue
+With longer level names the x-axis labels ran into each other (for example
+`Called`, `Not called` and `Errors` touched), and the group heading underline
+was close enough that a two-line label could collide with it.
+
+### Fix
+- `evals/visualizations/chart.py` now measures each tick label with
+  `TextPath` (`text_width_px()`, cached) and compares it with the label's slot
+  width, derived from the axes width, x range and the nearest neighbour spacing.
+- A label that does not fit is split onto two balanced lines by `wrap_label()`
+  / `wrap_tick_labels()`: the split point that minimises the wider line is
+  chosen, preferring spaces; single long words are split at the most even
+  character position.
+- Layout room was added: the figure is now `11 x 7.2` inches (was `10 x 6.8`),
+  the axes bottom moved to `0.20` with height `0.53`, the x tick padding is `8`,
+  and the group heading underline/title moved to `-0.175` / `-0.21` axes units.
+- Behaviour without custom labels is unchanged apart from the improved spacing.
+
+### Verification
+- Tool Added chart: `Not called` wraps to `Not` / `called`, every tick keeps its
+  own slot, and the group headings clear the wrapped labels.
+- Agent and plain Information Retrieval charts still show one-line
+  `Correct` / `Incorrect` / `Errors` / `Concise` / `Verbose` / `Errors` labels.
+- A synthetic chart with labels such as `Called Multiple Times` and
+  `Not Called At All` confirmed the two-line cap and balanced splitting.
+- `chart.py` compiles and all three charts regenerated successfully.
+
+## Top percentage tiles always highlighted the first label
+
+### Issue
+Each top tile showed a big percentage plus one level name, but the level was
+always the first alphabetically sorted label of that evaluator. There was no way
+to choose which level the tile should highlight, so a tile could show `0%` for a
+label the user did not care about.
+
+### Fix
+- `evals/visualizations/chart.py` added `select_tile_label(evaluator,
+  label_names)`, which returns the stored label and count used by a tile.
+- A new reserved entry in the same `label_names` dictionary selects the level:
+  `"tile_labels": {evaluator_name: stored_label}`. The value may be the stored
+  label (`not_called`) or its resolved display label (`Not called`).
+- `draw_tiles()` renders the selected level's count and display name; the
+  percentage is computed from that level, so the number always matches the
+  caption.
+- Without `tile_labels` (or for evaluators not listed) the first sorted label is
+  still used, so existing charts are unchanged. An unknown label raises a clear
+  `ValueError` listing the valid stored labels.
+- The option composes with the existing label/evaluator mappings, and the
+  runner comment block documents the new key.
+
+### Verification
+- On the Tool Added data, selecting `not_called` / `called_once` / `not_last`
+  produced `92% Not Called`, `8% Called Once` and `5% Not Last`, while the
+  default selection stayed `8%`, `0%`, `2%`.
+- The real Tool, Agent and plain Information Retrieval charts were regenerated;
+  none of the runners set `tile_labels`, so their tiles are unchanged.
+- `chart.py` and `visualizer.py` compile.
+
+## Top-left title and subtitle were fixed text
+
+### Issue
+The header above the chart always read `Browser agent evaluation` with a
+subtitle of `<experiment> � <total> test cases`. There was no way to rename
+either line when the chart was reused for a different experiment.
+
+### Fix
+- `evals/visualizations/chart.py` added `resolve_header(data, label_names)` and
+  `replace_header_tokens()`, driven by a new reserved entry in `label_names`:
+  `"header": {"title": ..., "subtitle": ...}`.
+- Either line can be overridden independently. Both accept `{experiment}` and
+  `{total}` placeholders (for example
+  `"{experiment} � {total} runs"`), and plain text is shown as-is.
+- `draw_header()` now receives the resolved title and subtitle instead of the
+  raw experiment name and total.
+- Without the `header` entry the previous `Browser agent evaluation` title and
+  `<experiment> � <total> test cases` subtitle are used, so existing charts are
+  unchanged.
+- The runner comment block documents the new key next to `evaluator_names` and
+  `tile_labels`.
+
+### Verification
+- A probe with `title = "Conciseness Tool Evaluation"` and
+  `subtitle = "{experiment} � {total} runs"` rendered exactly those lines on the
+  Tool Added chart.
+- The default header still resolves to `Browser agent evaluation` /
+  `Information Retrieval � 40 test cases` when no override is passed.
+- `chart.py` and `visualizer.py` compile, and the real charts regenerate.
+
+## Top area overlapped and spacing was uneven
+
+### Issue
+When a custom title/subtitle or level name was supplied, the top area could
+overlap: the subtitle could run into the title, long tile captions could run into
+the next tile, and the space between the header/tile block and the legend looked
+irregular.
+
+### Fix
+- `evals/visualizations/chart.py` now wraps the header text (`wrap_text`, greedy
+  line fill: words stay on the first line while they fit, the rest go to the next
+  line) and anchors the title at the top with the subtitle placed directly below
+  it, so the two never collide.
+- Tile captions are wrapped into at most two lines (`wrap_text`) and each tile
+  is centered in an equal column (`TILE_LEFT` / `TILE_RIGHT`, column padding),
+  with the coloured dot placed before the caption.
+- The legend and the axes top are now derived from the actual header/tile block
+  height (`build_header_layout`, `build_tile_layout`, `LEGEND_GAP`,
+  `LEGEND_AXES_GAP`) so the top space adapts instead of leaving odd gaps.
+- The chart figure is now `11 x 7.6` inches and the axes occupy from `AXES_BOTTOM`
+  upward, keeping bars tall without crowding the top area.
+
+### Verification
+- The regenerated Conciseness Tool Added chart renders the title
+  `Conciseness Tool Evaluation`, subtitle `Information Retrieval � 40 runs`,
+  tiles `8% / 8% / 2%`, and no overlap between any of them.
+- All visualisation modules compile and the real charts regenerate.

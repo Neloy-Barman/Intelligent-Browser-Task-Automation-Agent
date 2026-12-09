@@ -97,8 +97,7 @@ TEMPLATE_FORMAT = "F_STRING"
 TAG = "dev"
 TEMPERATURE = 0.0
 DESCRIPTION = (
-    "System prompt for the browser automation agent built from its role, goal "
-    "and backstory."
+"System Prompt containting content conciseness Tool usage instruction"
 )
 
 CONTENT = f"""<role>
