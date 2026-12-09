@@ -51,8 +51,10 @@
 - **Result:** `88%` correct, `95%` concise
 - **Observation:** Very few failures (only `1` verbose response), so this fixes the token wastage found in Experiment 1 and is adopted as the solution
 - **Decision:** ✅ Accepted, and the approach we continue developing
-- **Trade-off:** concise output costs one extra LLM call per request.
-- In a sample run, the conciseness agent used just `1,184` extra tokens (`1,102` prompt + `82` completion).
-- The conciseness agent runs as its own LLM call after the browser agent in the sequential pipeline, so the pipeline pays for the browser answer plus one concise pass.
-
-![Conciseness Agent Addition Trade-off](assets/evals/conciseness_agent_addition_tradeoff.png)
+- **Trade-off:**
+  - Concise output costs one extra LLM call per request
+  - **Sample Run:** The conciseness agent used `1,184` extra tokens
+    - **Prompt Tokens:** `1,102`
+    - **Completion Tokens:** `82`
+  - **Worst Case:** Approximately `2,000` extra tokens in one run  
+    ![Conciseness Agent Addition Trade-off](assets/evals/conciseness_agent_addition_tradeoff.png)
