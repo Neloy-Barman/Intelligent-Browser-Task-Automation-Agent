@@ -1,0 +1,27 @@
+read_a_files_content: A tool that reads the content of a file. To use this tool, provide a 'file_path' parameter with the path to the file you want to read. Reads are confined to the tool's allowed directory; a path that resolves outside it is rejected. Optionally, provide 'start_line' to start reading from a specific line and 'line_count' to limit the number of lines read. Parameters: file_path, start_line, line_count.
+prompt_user_input: Ask the human user for missing information. Use this tool when you do not have sufficient data to work on and you think that the user did not provide complete info that are required. Args: question: The question to present to the user. Returns: The user's answer as a string. Parameters: question.
+browser_close: Close the browser and all open tabs.
+browser_resize: Resize the browser window Parameters: width, height.
+browser_console_messages: Returns all console messages of the page and of its service workers Parameters: level, all, filename.
+browser_handle_dialog: Handle a dialog Parameters: accept, promptText.
+browser_emulate_media: Emulate CSS media features for the page, for example switch between the light and dark color scheme. Omitted parameters are left unchanged; null clears an override. Parameters: colorScheme, reducedMotion, forcedColors, contrast, media.
+browser_evaluate: Evaluate JavaScript expression on page or element Parameters: element, target, function, filename, format.
+browser_file_upload: Upload one or multiple files Parameters: paths.
+browser_drop: Drop files or MIME-typed data onto an element, as if dragged from outside the page. At least one of "paths" or "data" must be provided. Parameters: element, target, paths, data.
+browser_find: Search the accessibility snapshot of the current page for text or a regular expression. Returns matching snapshot nodes with a few lines of surrounding context (like search snippets), each shown under its path from the root of the tree, which is cheaper than capturing the whole snapshot when you only need to locate an element and its ref. Parameters: text, regex, maxResults, filename.
+browser_fill_form: Fill multiple form fields Parameters: fields.
+browser_press_key: Press a key on the keyboard Parameters: key.
+browser_type: Type text into editable element Parameters: element, target, text, submit, slowly.
+browser_navigate: Navigate to a URL Parameters: url.
+browser_navigate_back: Go back to the previous page in the history
+browser_network_requests: Returns a numbered list of network requests of the page and of its service workers since loading the page. Use browser_network_request with the number to get full details. Parameters: static, filter, all, filename.
+browser_network_request: Returns full details (headers and body) of a single network request, or a single part if `part` is set. Use the number from browser_network_requests. Parameters: index, part, filename.
+browser_run_code_unsafe: Run a Playwright code snippet. Unsafe: executes arbitrary JavaScript in the Playwright server process and is RCE-equivalent. Parameters: code, filename.
+browser_take_screenshot: Take a screenshot of the current page. Use browser_snapshot for actions by default. With the vision capability enabled, use screenshot coordinates with the coordinate-based mouse tools for elements not exposed in the accessibility snapshot. Parameters: element, target, type, filename, fullPage, scale, omitBackground.
+browser_snapshot: Capture accessibility snapshot of the current page, this is better than screenshot Parameters: target, filename, depth, boxes.
+browser_click: Perform click on a web page Parameters: element, target, doubleClick, button, modifiers.
+browser_drag: Perform drag and drop between two elements Parameters: startElement, startTarget, endElement, endTarget.
+browser_hover: Hover over element on page Parameters: element, target.
+browser_select_option: Select an option in a dropdown Parameters: element, target, values.
+browser_tabs: List, create, close, or select a browser tab. Parameters: action, index, url, isolatedContext.
+browser_wait_for: Wait for text to appear or disappear or a specified time to pass. When both text and textGone are provided, waits for the first one to happen Parameters: time, text, textGone.

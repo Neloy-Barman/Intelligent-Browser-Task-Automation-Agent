@@ -86,6 +86,8 @@ def evaluate_experiment(
     input_fields = config["input_fields"]
     annotator_kind = config.get("annotator_kind", DEFAULT_ANNOTATOR_KIND)
     input_defaults = config.get("input_defaults", {})
+    input_transforms = config.get("input_transforms", {})
+    input_constants = config.get("input_constants", {})
     run_defaults = {
         column: input_defaults[field_name]
         for field_name, (source, column) in input_fields.items()
@@ -132,7 +134,13 @@ def evaluate_experiment(
             example_ids=example_ids,
             base_url=base_url,
         )
-        rows = prepare_evaluation_rows(examples, runs, input_fields)
+        rows = prepare_evaluation_rows(
+            examples,
+            runs,
+            input_fields,
+            input_transforms=input_transforms,
+            input_constants=input_constants,
+        )
 
         existing_evaluations = fetch_existing_evaluations(
             client,

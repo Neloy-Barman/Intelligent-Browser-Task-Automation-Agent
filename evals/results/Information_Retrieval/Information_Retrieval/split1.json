@@ -25,6 +25,25 @@
           "concise": 1,
           "errors": []
         }
+      },
+      {
+        "tool_selection": {
+          "incorrect": 8,
+          "correct": 2,
+          "errors": []
+        }
+      },
+      {
+        "tool_invocation": {
+          "incorrect": 3,
+          "correct": 6,
+          "errors": [
+            {
+              "example_id": "RGF0YXNldEV4YW1wbGU6MjA1",
+              "error": "Request timed out."
+            }
+          ]
+        }
       }
     ]
   }

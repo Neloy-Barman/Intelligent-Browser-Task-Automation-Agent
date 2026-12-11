@@ -8,6 +8,8 @@ This folder runs LLM-as-Judge evaluations over completed Phoenix experiments.
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `evaluators/__init__.py`                                 | Evaluator definitions. Imports the prompt variables from `templates/`, builds the `correctness` and `conciseness` evaluators with the shared `decision_llm`, registers the code-based conciseness tool evaluators, and exposes the `EVALUATORS` registry. |
 | `evaluators/conciseness_tool.py`                         | Code-based evaluators over the agent's nested `conciseness_tool` output: `conciseness_tool_called`, `conciseness_tool_call_count` and `conciseness_tool_is_last`, built with `create_evaluator(kind="code")`. |
+| `evaluators/tool_selection.py`                           | Input helpers for the `tool_selection` judge: `format_tool_selection()` turns a run's `tool_calls_sequence` into a numbered tool list, and `get_available_tools()` returns the generated tool snapshot. |
+| `evaluators/runners/dump_available_tools.py`             | One-off generator that builds the browser agent's real tool list (`FileReadTool`, `prompt_user_input`, Playwright MCP tools) and writes `config/evals/evaluators/available_tools.txt`. |
 | `evaluators/utils.py`                                    | Shared evaluator helpers: `is_missing_output()`.                                                                                                               |
 | `evaluators/templates/`                                  | Prompt template modules, e.g. `correctness.py` exposing `CORRECTNESS_PROMPT`.                                                                                   |
 | `evaluators/evaluator.py`                                | Reusable evaluation orchestrator: `get_evaluator_config()`, `judge_row()`, `evaluate_experiment()`, `evaluate_experiments()` and `evaluate_runs()`. Reuses existing Phoenix evaluations, judges missing runs, logs new scores, and updates the JSON after every experiment. |
@@ -58,15 +60,64 @@ It lists the dataset's experiments with their completed/total counts, writes the
 
 ## What it evaluates
 
-The current setup supports five evaluators:
+The current setup supports seven evaluators:
 
 | Evaluator | Input fields | Description |
 |---|---|---|
 | `correctness` | `query` (dataset `input.question`), `expected_answer` (dataset `output.expected_answer`), `agent_output` (run `agent_output`) | Custom judge. Labels the run `correct` or `incorrect`. |
 | `conciseness` | `input` (dataset `input.question`), `output` (run `agent_output`) | Phoenix built-in `ConcisenessEvaluator`. Judges how concise the agent output is. |
+| `tool_selection` | `input` (dataset `input.question`), `tool_selection` (run `tool_calls_sequence`, formatted), `available_tools` (generated agent tool snapshot) | Phoenix built-in `ToolSelectionEvaluator`. Labels the run `correct` or `incorrect`. |
+| `tool_invocation` | same inputs as `tool_selection` | Phoenix built-in `ToolInvocationEvaluator`. Judges argument validity, formatting and safety instead of which tool was chosen. Labels the run `correct` or `incorrect`. |
 | `conciseness_tool_called` | `conciseness_tool` (run `conciseness_tool`) | Code-based. Labels the run `called` or `not_called`. |
 | `conciseness_tool_call_count` | `conciseness_tool` (run `conciseness_tool`) | Code-based. Labels the run `not_called`, `called_once` or `called_multiple`; the exact count is stored as the score. |
 | `conciseness_tool_is_last` | `conciseness_tool` (run `conciseness_tool`) | Code-based. Labels the run `is_last`, `not_last` or `not_called`. |
+
+### Inputs derived at evaluation time
+
+A registry entry can derive inputs instead of reading one run column:
+
+- `input_transforms` maps an input name to a callable applied to its value.
+- `input_constants` maps an input name to a fixed value, or to a zero-argument callable.
+
+`tool_selection` and `tool_invocation` use both. Their `tool_selection` input
+reads the run's `tool_calls_sequence` and renders it as numbered calls
+(`1. browser_navigate({"url": "..."})`, arguments capped at 400 characters), and
+their `available_tools` input comes from the generated snapshot at
+`config/evals/evaluators/available_tools.txt`. A run without a recorded sequence
+is rendered as `No tool was called.`
+
+Regenerate the snapshot whenever the agent's tools change:
+
+```bash
+python evals/evaluators/runners/dump_available_tools.py
+```
+
+It writes the tool names exactly as the model sees them (CrewAI's sanitized
+names, e.g. `read_a_files_content`), which is also how they appear in
+`tool_calls_sequence`.
+
+Run the judge over an experiment folder by adding its name to an existing
+runner's `EVALUATOR_NAMES` (for example
+`evaluators/runners/Information_Retrieval/Information_Retrieval/information_retrieval_eval.py`):
+
+```python
+EVALUATOR_NAMES = [
+    "tool_selection",
+]
+```
+
+```bash
+python evals/evaluators/runners/Information_Retrieval/Information_Retrieval/information_retrieval_eval.py
+```
+
+```python
+from evals.evaluators.evaluator import evaluate_runs
+
+summaries = evaluate_runs(
+    runs_source="evals/results/Information_Retrieval/Information_Retrieval",
+    evaluator_names=["tool_selection"],
+)
+```
 
 ## Prerequisites
 
@@ -194,7 +245,7 @@ These read the run output `conciseness_tool` (`called`, `call_count`, `is_last`)
 | ---------------- | ----- | ---------------------------------------------------------------------------------------------------------- |
 | `runs_file`      | `str` | Path to a single experiment runs JSON, e.g. `evals/results/<dataset>/<experiment group>/<split label>.json`. |
 | `count`          | `int` | Number of experiments to evaluate from the start of the JSON file. Must be between `1` and `len(entries)`. `None` evaluates every entry. |
-| `evaluator_name` | `str` | Name of a registered evaluator in `evals/evaluators/` (`EVALUATORS`): `"correctness"`, `"conciseness"`, `"conciseness_tool_called"`, `"conciseness_tool_call_count"` or `"conciseness_tool_is_last"`.  |
+| `evaluator_name` | `str` | Name of a registered evaluator in `evals/evaluators/` (`EVALUATORS`): `"correctness"`, `"conciseness"`, `"tool_selection"`, `"tool_invocation"`, `"conciseness_tool_called"`, `"conciseness_tool_call_count"` or `"conciseness_tool_is_last"`.  |
 | `runs_source`    | `str` or `list[str]` | Source for `evaluate_runs()`: folder, file path, or list of those. Folders expand to their chunk JSONs (aggregate skipped). |
 | `evaluator_names` | `list[str]` | Evaluator names for `evaluate_runs()` / `evaluate_experiments()`. |
 
@@ -370,6 +421,11 @@ EVALUATORS["my_evaluator"] = {
     },
 }
 ```
+
+   Optional registry keys: `input_transforms` (callables applied to a field
+   value), `input_constants` (fixed values or zero-argument callables),
+   `input_defaults` (fallback when a run field is missing) and `annotator_kind`
+   (`"CODE"` for evaluators that do not call an LLM).
 
 4. Run it:
 

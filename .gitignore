@@ -219,6 +219,9 @@ evals/results/**/in_progress/
 *.yaml
 *.txt
 
+# Keep the generated evaluator tool snapshot tracked so evaluations are reproducible
+!config/evals/evaluators/available_tools.txt
+
 # Keep project docker-compose tracked
 !docker-compose.yml
 !docker-compose.yaml

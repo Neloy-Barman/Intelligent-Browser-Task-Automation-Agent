@@ -49,6 +49,9 @@
   - The conciseness agent always runs, because the sequential order cannot be bypassed
 - **Evaluators:** The same LLM-as-judge correctness and conciseness evaluators as Experiment 1. The code-based tool-usage evaluators from Experiment 2 were dropped, since the tool is gone
 - **Result:** `88%` correct, `95%` concise
+
+![Conciseness Agent Addition Result](evals/results/Information_Retrieval/Information_Retrieval_Conciseness_Agent_Added/visualizations/Information_Retrieval_Conciseness_Agent_Added_bar_chart.png)
+
 - **Observation:** Very few failures (only `1` verbose response), so this fixes the token wastage found in Experiment 1 and is adopted as the solution
 - **Decision:** ✅ Accepted, and the approach we continue developing
 - **Trade-off:**

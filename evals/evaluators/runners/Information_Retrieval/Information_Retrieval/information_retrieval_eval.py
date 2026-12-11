@@ -22,33 +22,25 @@ from evals.evaluators.evaluator import evaluate_runs
 
 # Either the experiment folder (all its chunk JSONs are evaluated, the aggregate
 # is skipped) or a list of direct runs JSON paths.
-RUNS_PATH = str(
+# RUNS_PATH = str(
+#     BASE_DIR / "evals" / "results" / "Information_Retrieval" / "Information_Retrieval"
+# )
+
+# To evaluate specific chunk files instead of the whole experiment folder, pass
+# a list of paths:
+RUNS_PATH = [
     BASE_DIR
     / "evals"
     / "results"
     / "Information_Retrieval"
     / "Information_Retrieval"
-)
-
-# To evaluate specific chunk files instead of the whole experiment folder, pass
-# a list of paths:
-# RUNS_PATH = [
-#     BASE_DIR
-#     / "evals"
-#     / "results"
-#     / "Information_Retrieval"
-#     / "Information_Retrieval"
-#     / "split1.json",
-#     BASE_DIR
-#     / "evals"
-#     / "results"
-#     / "Information_Retrieval"
-#     / "Information_Retrieval"
-#     / "split4_split5_split6.json",
-# ]
+    / "split1.json",
+]
 
 EVALUATOR_NAMES = [
-    "correctness",
+    # "correctness",
+    # "tool_selection"
+    "tool_invocation"
 ]
 
 if __name__ == "__main__":

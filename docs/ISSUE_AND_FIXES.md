@@ -888,3 +888,54 @@ irregular.
   `Conciseness Tool Evaluation`, subtitle `Information Retrieval � 40 runs`,
   tiles `8% / 8% / 2%`, and no overlap between any of them.
 - All visualisation modules compile and the real charts regenerate.
+
+## Tool selection judge: `available_tools` cannot be recovered from Phoenix traces
+
+### Issue
+The Phoenix `ToolSelectionEvaluator` needs the tool list the agent was given, but
+no run output, runs JSON or dataset field stores it.
+
+### Cause
+`task()` only records `agent_output`, `tool_calls_sequence` and `token_usage`.
+The CrewAI instrumentor writes the tool schema to `llm.tools` on LLM spans, but
+experiment projects only ingested the root `Task: task` CHAIN span (verified:
+zero LLM/TOOL spans across every `Experiment-*` project), so historical runs
+have no schema to read back. Importing `agents/browser_automation_agent` to read
+`.tools` at evaluation time was rejected because `MCPServerAdapter.__init__`
+starts an `npx @playwright/mcp` server on import.
+
+### Fix
+- `evals/evaluators/runners/dump_available_tools.py` builds the same tool list
+  the agent receives (`FileReadTool`, `prompt_user_input` and the Playwright MCP
+  tools) inside a `MCPServerAdapter` context manager and writes it to
+  `config/evals/evaluators/available_tools.txt`.
+- `evals/evaluators/tool_selection.py::get_available_tools()` reads that
+  snapshot, so evaluation never spawns an MCP server.
+- The snapshot is refreshed by re-running the generator when the agent's tools
+  change.
+
+### Verification
+- The generator reports 27 tools and writes a 4.2 KB snapshot.
+- `[judge_row] incorrect | score=0.0` on a real split1 run, with a coherent
+  explanation, so the judge receives a usable `available_tools` value.
+
+## Tool selection judge: snapshot tool names did not match the run's tool calls
+
+### Issue
+The first snapshot listed `Read a file's content`, while `tool_calls_sequence`
+recorded `read_a_files_content`. The judge treats a name that is absent from
+`available_tools` as a hallucinated tool, so every file read would have been
+scored as an incorrect selection.
+
+### Cause
+CrewAI exposes the display name on `BaseTool.name` and sends a sanitized name to
+the model (`crewai.utilities.string_utils.sanitize_tool_name`).
+
+### Fix
+- `dump_available_tools.py` renders each tool through `sanitize_tool_name()`, so
+  the snapshot uses the exact names the model sees.
+
+### Verification
+- All tool names used by the split1 runs (`browser_navigate`, `browser_click`,
+  `browser_find`, `browser_snapshot`, `browser_run_code_unsafe`,
+  `read_a_files_content`) are present in the regenerated snapshot.

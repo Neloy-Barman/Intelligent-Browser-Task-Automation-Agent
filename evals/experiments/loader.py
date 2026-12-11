@@ -200,13 +200,24 @@ def fetch_experiment_runs(
     return runs
 
 
-def prepare_evaluation_rows(examples, runs, input_fields):
+def prepare_evaluation_rows(
+    examples,
+    runs,
+    input_fields,
+    input_transforms=None,
+    input_constants=None,
+):
     """Pair every run with its dataset example into judge input rows.
 
     `input_fields` maps an evaluator input name to a (source, column) tuple:
     source is "example" (dataset example) or "run" (run output).
+    `input_transforms` maps an input name to a callable applied to its value.
+    `input_constants` maps an input name to a fixed value, or to a zero-argument
+    callable that produces it.
     """
     examples_by_id = {example["id"]: example for example in examples}
+    input_transforms = input_transforms or {}
+    input_constants = input_constants or {}
 
     rows = []
     for run in runs:
@@ -222,10 +233,11 @@ def prepare_evaluation_rows(examples, runs, input_fields):
             "trace_id": run["trace_id"],
         }
         for field_name, (source, column) in input_fields.items():
-            if source == "example":
-                row[field_name] = example[column]
-            else:
-                row[field_name] = run[column]
+            value = example[column] if source == "example" else run[column]
+            transform = input_transforms.get(field_name)
+            row[field_name] = transform(value) if transform else value
+        for field_name, value in input_constants.items():
+            row[field_name] = value() if callable(value) else value
         rows.append(row)
 
     print(
